@@ -23,7 +23,7 @@ It only reads what is already on your screen. It does not automate anything, cli
 ### Install
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 26.1.2.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.1.2 and the Prison Helper `.jar` in your `mods` folder.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.1.2 and the Prison Helper `.jar` from [Releases](https://github.com/mateojm04/prison-helper/releases) in your `mods` folder.
 
 ### Use
 
@@ -67,7 +67,7 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 ### Instalación
 
 1. Instala [Fabric Loader](https://fabricmc.net/use/) para Minecraft 26.1.2.
-2. Pon [Fabric API](https://modrinth.com/mod/fabric-api) para 26.1.2 y el `.jar` de Prison Helper en tu carpeta `mods`.
+2. Pon [Fabric API](https://modrinth.com/mod/fabric-api) para 26.1.2 y el `.jar` de Prison Helper, que está en [Releases](https://github.com/mateojm04/prison-helper/releases), en tu carpeta `mods`.
 
 ### Uso
 
