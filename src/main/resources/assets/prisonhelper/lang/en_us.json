@@ -77,7 +77,7 @@
 	"prisonhelper.value.measuring_percent": "measuring %s%%",
 	"prisonhelper.screen.live_on": "Live data: on",
 	"prisonhelper.screen.live_off": "Live data: off",
-	"prisonhelper.screen.live.tooltip": "Shows your rates of the last few seconds, and updates them as soon as the scoreboard changes. They move more than the average ones.\n\nThe time left still uses the average, so that it does not jump around.",
+	"prisonhelper.screen.live.tooltip": "Shows your rates of the last few seconds, and updates them as soon as the scoreboard changes. They move more than the average ones.\n\nThe time left uses your last minute of mining. It stays as it is while you are not earning.",
 	"prisonhelper.screen.best.tooltip": "A separate panel with the best rate you have kept up for 5 minutes, and how long the target rank would take at that rate.",
 	"prisonhelper.command.live_on": "Live data on.",
 	"prisonhelper.command.live_off": "Live data off."

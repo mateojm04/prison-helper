@@ -358,6 +358,53 @@ class CoreTest {
 		assertTrue(live.moneyPerMinute().isEmpty());
 	}
 
+	/** Mines, stops for a while and mines again. The income behind the time left must not notice the pause. */
+	@Test
+	void pausesDoNotChangeTheActiveIncome() {
+		for (int pause : new int[] {8, 30, 300, 1800}) {
+			LiveRates live = new LiveRates();
+			double earned = 0;
+
+			for (int tick = 0; tick <= (240 + pause) * 20; tick++) {
+				boolean mining = tick < 2400 || tick >= 2400 + pause * 20;
+				earned += mining ? 2.7e12 / 1200 : 0;
+				live.sample(tick * 50L, at(10250, 13.5e12 + earned, 0, 0), 180);
+
+				if (tick > 400) {
+					assertEquals(2.7e12, live.activeMoneyPerMinute().getAsDouble(), 0.1e12, "pause " + pause + " at tick " + tick);
+				}
+			}
+		}
+	}
+
+	@Test
+	void activeIncomeFollowsRealChanges() {
+		for (double factor : new double[] {0.1, 0.25, 4}) {
+			LiveRates live = new LiveRates();
+			double earned = 0;
+
+			for (int tick = 0; tick <= 6000; tick++) {
+				earned += 2.7e12 / 1200 * (tick < 2400 ? 1 : factor);
+				live.sample(tick * 50L, at(10250, 13.5e12 + earned, 0, 0), 180);
+			}
+
+			assertEquals(2.7e12 * factor, live.activeMoneyPerMinute().getAsDouble(), 2.7e11 * factor, "factor " + factor);
+		}
+	}
+
+	@Test
+	void timeAwayDoesNotChangeTheActiveIncome() {
+		LiveRates live = new LiveRates();
+
+		for (int tick = 0; tick <= 4800; tick++) {
+			live.sample(tick * 50L + (tick > 2400 ? 600_000 : 0), at(10250, 13.5e12 + 2.7e12 * tick / 1200, 0, 0), 180);
+
+			if (tick > 400) {
+				assertEquals(2.7e12, live.activeMoneyPerMinute().getAsDouble(), 0.1e12);
+			}
+		}
+	}
+
 	@Test
 	void liveRatesSurviveRankUpsAndSpending() {
 		LiveRates live = new LiveRates();
@@ -376,6 +423,7 @@ class CoreTest {
 			live.sample(tick * 50L, at(rank, money, tokens, 0), 180);
 
 			if (tick > 600) {
+				assertEquals(2.7e12, live.activeMoneyPerMinute().getAsDouble(), 0.27e12);
 				worst = Math.max(worst, Math.abs(live.moneyPerMinute().getAsDouble() / 2.7e12 - 1));
 				assertEquals(1_200_000, live.tokensPerMinute().getAsDouble(), 12_000);
 			}

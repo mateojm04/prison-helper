@@ -77,7 +77,7 @@
 	"prisonhelper.value.measuring_percent": "midiendo %s%%",
 	"prisonhelper.screen.live_on": "Datos en vivo: sí",
 	"prisonhelper.screen.live_off": "Datos en vivo: no",
-	"prisonhelper.screen.live.tooltip": "Muestra tus ritmos de los últimos segundos y los actualiza en cuanto cambia el scoreboard. Se mueven más que los del promedio.\n\nEl tiempo restante sigue usando el promedio para que no dé saltos.",
+	"prisonhelper.screen.live.tooltip": "Muestra tus ritmos de los últimos segundos y los actualiza en cuanto cambia el scoreboard. Se mueven más que los del promedio.\n\nEl tiempo restante usa tu último minuto minando. Se mantiene mientras no ganas dinero.",
 	"prisonhelper.screen.best.tooltip": "Un panel aparte con el mejor ritmo que has mantenido durante 5 minutos y cuánto tardarías en llegar al rango objetivo con ese ritmo.",
 	"prisonhelper.command.live_on": "Datos en vivo activados.",
 	"prisonhelper.command.live_off": "Datos en vivo desactivados."

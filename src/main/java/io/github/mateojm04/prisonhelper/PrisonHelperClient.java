@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.OptionalDouble;
 import java.util.function.Supplier;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -299,12 +300,18 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		return config;
 	}
 
+	/** The income that the time left is based on. */
+	private OptionalDouble steadyMoney() {
+		OptionalDouble active = config.live ? live.activeMoneyPerMinute() : OptionalDouble.empty();
+		return active.isPresent() ? active : tracker.moneyPerMinute();
+	}
+
 	/** Null while the Prison scoreboard is not on screen. */
 	Panel.@Nullable Data data() {
 		return snapshot == null ? null
 				: new Panel.Data(snapshot, config.live ? live.moneyPerMinute() : tracker.moneyPerMinute(),
 						config.live ? live.tokensPerMinute() : tracker.tokensPerMinute(),
-						config.live ? live.gemsPerMinute() : tracker.gemsPerMinute(), tracker.moneyPerMinute(),
+						config.live ? live.gemsPerMinute() : tracker.gemsPerMinute(), steadyMoney(),
 						best.best(), best.progressPercent(), sessions.incomeGrowth(), recordingProgress(), false);
 	}
 

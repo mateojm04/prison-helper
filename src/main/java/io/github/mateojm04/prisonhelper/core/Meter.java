@@ -41,6 +41,10 @@ final class Meter {
 		return total;
 	}
 
+	int count() {
+		return gains.size();
+	}
+
 	long measuredMs() {
 		return measured;
 	}
