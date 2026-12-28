@@ -145,7 +145,7 @@ final class StyleScreen extends Screen {
 
 		Component label = Component.translatable("prisonhelper.style.hex");
 		graphics.text(font, label, left + WIDTH / 2 - 4 - font.width(label), hexLabelY, 0xFFFFFFFF, true);
-		new Panel(font, config, mod.previewData()).drawCentered(graphics, left + WIDTH + MARGIN, width - MARGIN, height);
+		new Panel(font, config, mod.previewData(), PanelKind.MAIN).drawCentered(graphics, left + WIDTH + MARGIN, width - MARGIN, height);
 	}
 
 	@Override

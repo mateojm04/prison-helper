@@ -16,7 +16,9 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 - Money, Tokens and Gems per minute and per hour.
 - The rank you can reach now, the money needed for a target rank, and the time left.
-- A panel you can move, resize and recolor, with values you can hide and five extra fonts.
+- Live data: what you have earned since you turned it on, going up as soon as the scoreboard changes.
+- A separate panel with the best rate you have kept up for five minutes, and how long the target rank would take at that rate.
+- Panels you can move, resize and recolor, with values you can hide and five extra fonts.
 - A session comparison: measure five minutes, save the result and compare it with another session.
 - English and Spanish.
 
@@ -27,13 +29,14 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 ### Use
 
-Press **K** to open the settings. Drag the panel to move it, and use the mouse wheel over it to resize it.
+Press **K** to open the settings. Drag a panel to move it, and use the mouse wheel over it to resize it.
 
 | Command | What it does |
 | --- | --- |
 | `/prisonhelper` | Opens the settings |
 | `/prisonhelper target <rank>` | Sets the target rank |
 | `/prisonhelper target clear` | Removes the target rank |
+| `/prisonhelper live` | Turns the live data on or off |
 | `/prisonhelper reset` | Restarts the rates |
 | `/prisonhelper sessions` | Opens the session comparison |
 | `/prisonhelper debug` | Copies the scoreboard text and the values read from it, for bug reports |
@@ -60,7 +63,9 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 - Money, Tokens y Gems por minuto y por hora.
 - El rango que puedes alcanzar ahora, el dinero que falta para un rango objetivo y el tiempo restante.
-- Un panel que puedes mover, cambiar de tamaño y de color, con valores que puedes ocultar y cinco fuentes adicionales.
+- Datos en vivo: lo que has ganado desde que los activas, que sube en cuanto cambia el scoreboard.
+- Un panel aparte con el mejor ritmo que has mantenido durante cinco minutos y cuánto tardarías en llegar al rango objetivo con ese ritmo.
+- Paneles que puedes mover, cambiar de tamaño y de color, con valores que puedes ocultar y cinco fuentes adicionales.
 - Un comparador de sesiones: mide cinco minutos, guarda el resultado y compáralo con otra sesión.
 - Español e inglés.
 
@@ -71,13 +76,14 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 ### Uso
 
-Pulsa **K** para abrir los ajustes. Arrastra el panel para moverlo y gira la rueda del ratón sobre él para cambiar su tamaño.
+Pulsa **K** para abrir los ajustes. Arrastra un panel para moverlo y gira la rueda del ratón sobre él para cambiar su tamaño.
 
 | Comando | Qué hace |
 | --- | --- |
 | `/prisonhelper` | Abre los ajustes |
 | `/prisonhelper target <rango>` | Fija el rango objetivo |
 | `/prisonhelper target clear` | Quita el rango objetivo |
+| `/prisonhelper live` | Activa o desactiva los datos en vivo |
 | `/prisonhelper reset` | Reinicia los ritmos |
 | `/prisonhelper sessions` | Abre el comparador de sesiones |
 | `/prisonhelper debug` | Copia el texto del scoreboard y los valores leídos, para informar de errores |

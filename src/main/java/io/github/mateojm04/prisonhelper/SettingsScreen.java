@@ -1,5 +1,7 @@
 package io.github.mateojm04.prisonhelper;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -10,20 +12,22 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-/** Lets the player drag and resize the panel, choose its values and set the target rank. */
+/** Lets the player drag and resize the panels, choose its values and set the target rank. */
 final class SettingsScreen extends Screen {
 	private static final int BUTTON_WIDTH = 120;
 	private static final int GAP = 4;
 	private static final int RESET_WIDTH = 96;
 	private static final int SESSIONS_WIDTH = 76;
-	private static final int STEP = 20 + 2;
+	private static final int STEP = 20 + 1;
 	private static final int SCALE_STEP = 5;
 	private static final int OUTLINE_COLOR = 0xFFFFC83D;
 	private static final int[] WINDOWS = {1, 2, 5, 10, 15, 30, 60};
 
 	private final PrisonHelperClient mod;
 	private final Config config;
-	private boolean dragging;
+	/** The panel being dragged, or null. */
+	private @Nullable PanelKind dragging;
+	private PanelKind lastResized = PanelKind.MAIN;
 	private double grabX;
 	private double grabY;
 	private int targetLabelY;
@@ -39,8 +43,8 @@ final class SettingsScreen extends Screen {
 		int left = width / 2 - BUTTON_WIDTH - GAP / 2;
 		int right = width / 2 + GAP / 2;
 		Row[] rows = Row.values();
-		int lines = (rows.length + 1) / 2 + 3;
-		int top = Math.max(26, (height - lines * STEP) / 2);
+		int lines = (rows.length + 1) / 2 + 4;
+		int top = Math.max(25, (height - lines * STEP) / 2);
 
 		for (int i = 0; i < rows.length; i++) {
 			Row row = rows[i];
@@ -68,6 +72,15 @@ final class SettingsScreen extends Screen {
 		addRenderableWidget(target);
 
 		y += STEP;
+		addRenderableWidget(Button.builder(liveText(), button -> {
+			mod.setLive(!config.live);
+			rebuildWidgets();
+		}).tooltip(Tooltip.create(Component.translatable("prisonhelper.screen.live.tooltip"))).bounds(left, y, BUTTON_WIDTH, 20).build());
+		addRenderableWidget(Button.builder(Component.translatable("prisonhelper.best.title"), button -> minecraft.setScreen(new BestScreen(mod, this)))
+				.tooltip(Tooltip.create(Component.translatable("prisonhelper.screen.best.tooltip")))
+				.bounds(right, y, BUTTON_WIDTH, 20).build());
+
+		y += STEP;
 		addRenderableWidget(Button.builder(Component.translatable("prisonhelper.screen.style"), button -> minecraft.setScreen(new StyleScreen(mod, this)))
 				.bounds(left, y, BUTTON_WIDTH, 20).build());
 		addRenderableWidget(Button.builder(windowText(), button -> {
@@ -88,11 +101,15 @@ final class SettingsScreen extends Screen {
 
 	private Component rowText(Row row) {
 		boolean shown = !config.hidden.contains(row);
-		return Component.literal(shown ? "✔ " : "✘ ").append(row.label()).withStyle(shown ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+		return Component.literal(shown ? "✔ " : "✘ ").append(row.label(config.live)).withStyle(shown ? ChatFormatting.GREEN : ChatFormatting.GRAY);
 	}
 
 	private Component visibleText() {
 		return Component.translatable(config.visible ? "prisonhelper.screen.visible" : "prisonhelper.screen.hidden");
+	}
+
+	private Component liveText() {
+		return Component.translatable(config.live ? "prisonhelper.screen.live_on" : "prisonhelper.screen.live_off");
 	}
 
 	private Component windowText() {
@@ -116,42 +133,60 @@ final class SettingsScreen extends Screen {
 
 	private void extractLabels(GuiGraphicsExtractor graphics) {
 		graphics.centeredText(font, Component.translatable("prisonhelper.screen.hint"), width / 2, 4, 0xFFFFFFFF);
-		graphics.centeredText(font, Component.translatable("prisonhelper.screen.hint_size", config.scalePercent), width / 2, 14, 0xFFFFFFFF);
+		graphics.centeredText(font, Component.translatable("prisonhelper.screen.hint_size", lastResized.scalePercent(config)), width / 2, 14, 0xFFFFFFFF);
 		Component label = Component.translatable("prisonhelper.screen.target");
 		graphics.text(font, label, width / 2 - GAP - font.width(label), targetLabelY, 0xFFFFFFFF, true);
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		// While dragging, only the panel is drawn, so that the player can see where it lands.
-		if (!dragging) {
+		// While dragging, only the panels are drawn, so that the player can see where it lands.
+		if (dragging == null) {
 			super.extractRenderState(graphics, mouseX, mouseY, delta);
 			extractLabels(graphics);
 		}
 
 		graphics.nextStratum();
-		Panel panel = panel();
-		Panel.Bounds bounds = panel.bounds(width, height);
+		PanelKind active = dragging != null ? dragging : kindAt(mouseX, mouseY);
 
-		// A solid backing keeps the panel readable on top of the buttons.
-		graphics.fill(bounds.x(), bounds.y(), bounds.x() + bounds.width(), bounds.y() + bounds.height(), 0xFF202020);
-		panel.draw(graphics);
+		for (Panel panel : mod.visiblePanels(font, mod.previewData())) {
+			Panel.Bounds bounds = panel.bounds(width, height);
+			// A solid backing keeps the panel readable on top of the buttons.
+			graphics.fill(bounds.x(), bounds.y(), bounds.x() + bounds.width(), bounds.y() + bounds.height(), 0xFF202020);
+			panel.draw(graphics);
 
-		if (dragging || bounds.contains(mouseX, mouseY)) {
-			graphics.outline(bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, OUTLINE_COLOR);
+			if (panel.kind() == active) {
+				graphics.outline(bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, OUTLINE_COLOR);
+			}
+
+			graphics.nextStratum();
 		}
 	}
 
-	private Panel panel() {
-		return new Panel(font, config, mod.previewData());
+	private Panel.Bounds bounds(PanelKind kind) {
+		return new Panel(font, config, mod.previewData(), kind).bounds(width, height);
+	}
+
+	/** The panel under the cursor. Where they overlap, it is the one drawn last. */
+	private @Nullable PanelKind kindAt(double x, double y) {
+		PanelKind found = null;
+
+		for (PanelKind kind : PanelKind.values()) {
+			if (kind.visible(config) && bounds(kind).contains(x, y)) {
+				found = kind;
+			}
+		}
+
+		return found;
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		Panel.Bounds bounds = panel().bounds(width, height);
+		PanelKind kind = kindAt(event.x(), event.y());
 
-		if (event.button() == 0 && bounds.contains(event.x(), event.y())) {
-			dragging = true;
+		if (event.button() == 0 && kind != null) {
+			Panel.Bounds bounds = bounds(kind);
+			dragging = kind;
 			grabX = event.x() - bounds.x();
 			grabY = event.y() - bounds.y();
 			return true;
@@ -162,18 +197,18 @@ final class SettingsScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-		if (!dragging) {
+		if (dragging == null) {
 			return super.mouseDragged(event, deltaX, deltaY);
 		}
 
-		moveTo(event.x() - grabX, event.y() - grabY);
+		moveTo(dragging, event.x() - grabX, event.y() - grabY);
 		return true;
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		if (dragging) {
-			dragging = false;
+		if (dragging != null) {
+			dragging = null;
 			return true;
 		}
 
@@ -182,25 +217,26 @@ final class SettingsScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		Panel.Bounds before = panel().bounds(width, height);
+		PanelKind kind = dragging != null ? dragging : kindAt(mouseX, mouseY);
 
-		if (scrollY == 0 || !(dragging || before.contains(mouseX, mouseY))) {
+		if (scrollY == 0 || kind == null) {
 			return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
 		}
 
-		config.scalePercent = Math.clamp(config.scalePercent + (scrollY > 0 ? SCALE_STEP : -SCALE_STEP), Config.MIN_SCALE, Config.MAX_SCALE);
+		lastResized = kind;
+		Panel.Bounds before = bounds(kind);
+		kind.resize(config, Math.clamp(kind.scalePercent(config) + (scrollY > 0 ? SCALE_STEP : -SCALE_STEP), Config.MIN_SCALE, Config.MAX_SCALE));
 		// Keep the same point of the panel under the cursor.
-		Panel.Bounds after = panel().bounds(width, height);
+		Panel.Bounds after = bounds(kind);
 		grabX = (mouseX - before.x()) * after.width() / before.width();
 		grabY = (mouseY - before.y()) * after.height() / before.height();
-		moveTo(mouseX - grabX, mouseY - grabY);
+		moveTo(kind, mouseX - grabX, mouseY - grabY);
 		return true;
 	}
 
-	private void moveTo(double x, double y) {
-		Panel.Bounds bounds = panel().bounds(width, height);
-		config.x = fraction(x, width - bounds.width());
-		config.y = fraction(y, height - bounds.height());
+	private void moveTo(PanelKind kind, double x, double y) {
+		Panel.Bounds bounds = bounds(kind);
+		kind.move(config, fraction(x, width - bounds.width()), fraction(y, height - bounds.height()));
 	}
 
 	private static double fraction(double position, int space) {

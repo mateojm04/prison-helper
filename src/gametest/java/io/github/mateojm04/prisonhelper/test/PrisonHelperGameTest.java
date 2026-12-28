@@ -71,6 +71,36 @@ public class PrisonHelperGameTest implements FabricClientGameTest {
 			context.getInput().setCursorPos(size[0] * 0.6, size[1] * 0.78);
 			context.waitTicks(20);
 			context.takeScreenshot("4c-tooltip");
+			// Drag the best rate panel too, turn on the live count and open the settings of the best rate.
+			context.getInput().setCursorPos(size[0] * 0.95, size[1] * 0.05);
+			context.getInput().holdMouse(0);
+			context.waitTicks(2);
+			context.getInput().setCursorPos(size[0] * 0.33, size[1] * 0.08);
+			context.waitTicks(2);
+			context.getInput().releaseMouse(0);
+			context.waitTicks(2);
+			context.takeScreenshot("4d-best-moved");
+			context.clickScreenButton("prisonhelper.screen.live_off");
+			context.waitTicks(3);
+			context.takeScreenshot("4e-live-settings");
+			context.clickScreenButton("prisonhelper.best.title");
+			context.waitTicks(3);
+			context.takeScreenshot("4f-best-settings");
+			context.clickScreenButton("gui.back");
+			context.waitTicks(2);
+			context.clickScreenButton("gui.done");
+			context.waitTicks(25);
+
+			for (int i = 1; i <= 3; i++) {
+				setLine(server, 2, String.format(java.util.Locale.ROOT, "Money: %.1fT / 302B", 20 + 0.3 * i));
+				setLine(server, 3, String.format(java.util.Locale.ROOT, "Tokens: %,d", 400_000_000L + 1_234_567L * i));
+				setLine(server, 4, String.format(java.util.Locale.ROOT, "Gems: %,d", 9000 + 7 * i));
+				context.waitTicks(4);
+				context.takeScreenshot("4g-live-" + i);
+			}
+
+			context.getInput().pressKey(InputConstants.KEY_K);
+			context.waitTicks(5);
 			context.clickScreenButton("prisonhelper.screen.style");
 			context.waitTicks(3);
 

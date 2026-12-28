@@ -11,11 +11,13 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
+import io.github.mateojm04.prisonhelper.core.BestRates;
+import io.github.mateojm04.prisonhelper.core.LiveCounter;
 import io.github.mateojm04.prisonhelper.core.Numbers;
 import io.github.mateojm04.prisonhelper.core.PrisonSnapshot;
 import io.github.mateojm04.prisonhelper.core.RankMath;
 
-/** Works out the lines of the panel and draws them. */
+/** Works out the lines of one of the panels and draws them. */
 final class Panel {
 	private static final int PADDING = 4;
 	private static final int LINE = 10;
@@ -25,12 +27,17 @@ final class Panel {
 	private record Line(Component label, Component value) {
 	}
 
-	/** What the panel shows: the last reading, the rates per minute and the progress of the session being measured. */
-	record Data(PrisonSnapshot snapshot, OptionalDouble money, OptionalDouble tokens, OptionalDouble gems,
-			OptionalDouble incomeGrowth, @Nullable String recording, boolean example) {
+	/**
+	 * What the panels show: the last reading, the rates per minute, what was earned since the live count started, the
+	 * best rates and the progress of the session being measured.
+	 */
+	record Data(PrisonSnapshot snapshot, OptionalDouble money, OptionalDouble tokens, OptionalDouble gems, LiveCounter.Gains live,
+			BestRates best, int bestProgress, OptionalDouble incomeGrowth, @Nullable String recording, boolean example) {
 		static final Data EXAMPLE = new Data(
 				new PrisonSnapshot(10250, new Numbers.Amount(27e12, 0), new Numbers.Amount(302e9, 0), 638_944_765L, 7421L),
 				OptionalDouble.of(2.7e12), OptionalDouble.of(88_463_353), OptionalDouble.of(397.8),
+				new LiveCounter.Gains(300_000, 13.5e12, 442_316_764, 1989),
+				new BestRates(new BestRates.Best(2.9e12, 10240), new BestRates.Best(95_120_400, 10240), new BestRates.Best(431, 10180)), 99,
 				OptionalDouble.empty(), null, true);
 	}
 
@@ -47,22 +54,21 @@ final class Panel {
 	private final int height;
 	private final Font font;
 	private final Config config;
+	private final PanelKind kind;
 
-	Panel(Font font, Config config, Data data) {
+	Panel(Font font, Config config, Data data, PanelKind kind) {
 		this.font = font;
 		this.config = config;
-		title = config.font.apply(Component.translatable(data.example ? "prisonhelper.title.example" : "prisonhelper.title"));
+		this.kind = kind;
+		String titleKey = kind == PanelKind.MAIN ? "prisonhelper.title" : "prisonhelper.best.title";
+		title = config.font.apply(Component.translatable(data.example ? titleKey + ".example" : titleKey));
 		int labels = 0;
 		int values = 0;
 
-		for (Row row : Row.values()) {
-			if (!config.hidden.contains(row)) {
-				lines.add(new Line(config.font.apply(row.label()), config.font.apply(value(row, data))));
-			}
-		}
-
-		if (data.recording != null) {
-			lines.add(new Line(config.font.apply(Component.translatable("prisonhelper.row.session")), config.font.apply(Component.literal(data.recording))));
+		if (kind == PanelKind.MAIN) {
+			addMainLines(data);
+		} else {
+			addBestLines(data);
 		}
 
 		for (Line line : lines) {
@@ -75,16 +81,48 @@ final class Panel {
 		height = PADDING * 2 + LINE * (lines.size() + 1);
 	}
 
+	private void addLine(Component label, Component value) {
+		lines.add(new Line(config.font.apply(label), config.font.apply(value)));
+	}
+
+	private void addMainLines(Data data) {
+		if (config.live) {
+			addLine(Component.translatable("prisonhelper.row.live"), Component.literal(Numbers.clock(data.live.elapsedMs())));
+		}
+
+		for (Row row : Row.values()) {
+			if (!config.hidden.contains(row)) {
+				addLine(row.label(config.live), value(row, data));
+			}
+		}
+
+		if (data.recording != null) {
+			addLine(Component.translatable("prisonhelper.row.session"), Component.literal(data.recording));
+		}
+	}
+
+	private void addBestLines(Data data) {
+		for (BestRow row : BestRow.values()) {
+			if (!config.hiddenBest.contains(row)) {
+				addLine(row.label(), value(row, data));
+			}
+		}
+	}
+
+	PanelKind kind() {
+		return kind;
+	}
+
 	Bounds bounds(int screenWidth, int screenHeight) {
 		int scaledWidth = Math.round(width * scale());
 		int scaledHeight = Math.round(height * scale());
-		int x = (int) Math.round(config.x * Math.max(0, screenWidth - scaledWidth));
-		int y = (int) Math.round(config.y * Math.max(0, screenHeight - scaledHeight));
+		int x = (int) Math.round(kind.x(config) * Math.max(0, screenWidth - scaledWidth));
+		int y = (int) Math.round(kind.y(config) * Math.max(0, screenHeight - scaledHeight));
 		return new Bounds(x, y, scaledWidth, scaledHeight);
 	}
 
 	private float scale() {
-		return config.scalePercent / 100f;
+		return kind.scalePercent(config) / 100f;
 	}
 
 	/** Draws the panel at the place the player chose. */
@@ -119,18 +157,54 @@ final class Panel {
 	private Component value(Row row, Data data) {
 		return switch (row) {
 			case RANK -> Component.literal(Numbers.integer(data.snapshot.rank()));
-			case MONEY_MIN -> rate(data.snapshot.money(), data.money, v -> v);
+			case MONEY_MIN -> config.live ? earned(data.snapshot.money(), Numbers.format(data.live.money()))
+					: rate(data.snapshot.money(), data.money, v -> v);
 			case MONEY_HOUR -> rate(data.snapshot.money(), data.money, v -> v * 60);
-			case TOKENS_MIN -> rate(data.snapshot.tokens(), data.tokens, v -> v);
+			case TOKENS_MIN -> config.live ? earned(data.snapshot.tokens(), Numbers.integer(data.live.tokens()))
+					: rate(data.snapshot.tokens(), data.tokens, v -> v);
 			case TOKENS_HOUR -> rate(data.snapshot.tokens(), data.tokens, v -> v * 60);
-			case GEMS_MIN -> rate(data.snapshot.gems(), data.gems, v -> v);
+			case GEMS_MIN -> config.live ? earned(data.snapshot.gems(), Numbers.integer(data.live.gems()))
+					: rate(data.snapshot.gems(), data.gems, v -> v);
 			case GEMS_HOUR -> rate(data.snapshot.gems(), data.gems, v -> v * 60);
 			case REACHABLE -> data.snapshot.money() == null ? unknown() : Component.literal(Numbers.integer(
 					RankMath.reachable(data.snapshot.rank(), data.snapshot.money().value(), PrisonHelperClient.factor(data.snapshot))));
-			case TARGET -> target(data) == 0 ? translated("no_target") : Component.literal(Numbers.integer(target(data)));
+			case TARGET -> targetText(data);
 			case MISSING -> missing(data);
-			case ETA -> eta(data);
+			case ETA -> eta(data, data.money, translated("measuring"));
 		};
+	}
+
+	private Component value(BestRow row, Data data) {
+		BestRates.Best money = data.best.money();
+		return switch (row) {
+			case MONEY -> best(data.snapshot.money(), money, data);
+			case TOKENS -> best(data.snapshot.tokens(), data.best.tokens(), data);
+			case GEMS -> best(data.snapshot.gems(), data.best.gems(), data);
+			case RANK -> money == null ? unknown() : Component.literal(Numbers.integer(money.rank()));
+			case TARGET -> targetText(data);
+			case ETA -> eta(data, money == null ? OptionalDouble.empty() : OptionalDouble.of(money.perMinute()), progress(data));
+		};
+	}
+
+	/** A record stays on screen even when the scoreboard does not show that value now. */
+	private static Component best(@Nullable Object shown, BestRates.@Nullable Best best, Data data) {
+		if (best != null) {
+			return Component.literal(Numbers.format(best.perMinute()));
+		}
+
+		return shown == null ? unknown() : progress(data);
+	}
+
+	private static Component progress(Data data) {
+		return Component.translatable("prisonhelper.value.measuring_percent", data.bestProgress);
+	}
+
+	private static Component earned(@Nullable Object shown, String amount) {
+		return shown == null ? unknown() : Component.literal("+" + amount);
+	}
+
+	private Component targetText(Data data) {
+		return target(data) == 0 ? translated("no_target") : Component.literal(Numbers.integer(target(data)));
 	}
 
 	private int target(Data data) {
@@ -154,7 +228,7 @@ final class Panel {
 		return missing <= 0 ? translated("done") : Component.literal(Numbers.format(missing));
 	}
 
-	private Component eta(Data data) {
+	private Component eta(Data data, OptionalDouble income, Component measuring) {
 		if (target(data) == 0 || data.snapshot.money() == null) {
 			return unknown();
 		}
@@ -165,11 +239,11 @@ final class Panel {
 			return translated("done");
 		}
 
-		if (data.money.isEmpty()) {
-			return translated("measuring");
+		if (income.isEmpty()) {
+			return measuring;
 		}
 
-		double perMinute = data.money.getAsDouble();
+		double perMinute = income.getAsDouble();
 
 		if (perMinute <= 0) {
 			return translated("never");

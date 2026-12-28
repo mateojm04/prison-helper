@@ -9,10 +9,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 
+import io.github.mateojm04.prisonhelper.core.BestRates;
 import io.github.mateojm04.prisonhelper.core.Numbers;
 import io.github.mateojm04.prisonhelper.core.PrisonSnapshot;
 
-/** Measures two sessions with made-up readings, compares them and deletes one. */
+/** Measures two sessions with made-up readings, compares them and deletes one. The best rate is kept meanwhile. */
 @SuppressWarnings("UnstableApiUsage")
 public class SessionsGameTest implements FabricClientGameTest {
 	@Override
@@ -57,12 +58,22 @@ public class SessionsGameTest implements FabricClientGameTest {
 				}
 			});
 		}
+
+		// Leaving the world saves the best rates.
+		context.waitTicks(5);
+		context.runOnClient(client -> {
+			BestRates best = new JsonFile<>("prisonhelper-best.json", BestRates.class).read();
+			check(best != null && Math.abs(best.money().perMinute() - 2.70e12) < 0.05e12 && best.money().rank() == 10250, "best money saved");
+			check(Math.abs(best.tokens().perMinute() - 89_362_715) < 1000 && best.tokens().rank() == 8767, "best tokens saved");
+			check(Math.abs(best.gems().perMinute() - 397.8) < 10, "best gems saved without the spike");
+		});
 	}
 
 	private static void measure(ClientGameTestContext context, int rank, double money, double tokens, double gems, int spike) {
 		context.clickScreenButton("prisonhelper.sessions.measure");
 		context.runOnClient(client -> {
 			PrisonHelperClient mod = ((SessionsScreen) client.screen).mod;
+			mod.resetRates();
 
 			for (int s = 0; s <= 300; s++) {
 				mod.record(client, s * 1000L, new PrisonSnapshot(rank, new Numbers.Amount(Math.round((13.5e12 + money * s / 60) / 1e11) * 1e11, 1e11),

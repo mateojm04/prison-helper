@@ -5,7 +5,9 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -16,6 +18,7 @@ import org.slf4j.LoggerFactory;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -23,12 +26,16 @@ import net.minecraft.resources.Identifier;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
+import io.github.mateojm04.prisonhelper.core.BestRates;
+import io.github.mateojm04.prisonhelper.core.BestTracker;
+import io.github.mateojm04.prisonhelper.core.LiveCounter;
 import io.github.mateojm04.prisonhelper.core.Numbers;
 import io.github.mateojm04.prisonhelper.core.PrisonSnapshot;
 import io.github.mateojm04.prisonhelper.core.RankMath;
@@ -37,22 +44,32 @@ import io.github.mateojm04.prisonhelper.core.ScoreboardParser;
 import io.github.mateojm04.prisonhelper.core.Session;
 import io.github.mateojm04.prisonhelper.core.SessionRecorder;
 
-/** Reads the scoreboard once per second and shows the results. It never sends anything to the server. */
+/** Reads the scoreboard once per second, or every tick while counting live, and shows the results. It never sends anything to the server. */
 public final class PrisonHelperClient implements ClientModInitializer {
 	public static final String MOD_ID = "prisonhelper";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 	static final int MAX_RANK = 1_000_000;
 	private static final int SAMPLE_TICKS = 20;
+	/** A rate that keeps rising beats the record every second, so it is written to disk less often. */
+	private static final long SAVE_BEST_MS = 30_000;
+	private static final JsonFile<BestRates> BEST_FILE = new JsonFile<>("prisonhelper-best.json", BestRates.class);
 
 	private final Config config = Config.load();
 	private final RateTracker tracker = new RateTracker();
+	private final LiveCounter live = new LiveCounter();
+	private final BestTracker best = new BestTracker(Objects.requireNonNullElse(BEST_FILE.read(), BestRates.NONE));
+	private boolean bestUnsaved;
+	private long bestSavedAt = System.nanoTime() / 1_000_000;
+	private List<String> liveLines = List.of();
 	private @Nullable PrisonSnapshot snapshot;
 	private int ticks;
+	/** Set from the network thread and handled in the next tick, because the game drops queued tasks when leaving a world. */
+	private volatile boolean disconnected;
 	private final SessionStore sessions = new SessionStore();
 	private final SessionRecorder recorder = new SessionRecorder();
 	private @Nullable Supplier<Screen> screenToOpen;
-	/** Reused between frames, because the values only change once per second. */
-	private @Nullable Panel panel;
+	/** Reused between frames, because the values change less often. */
+	private @Nullable List<Panel> panels;
 
 	@Override
 	public void onInitializeClient() {
@@ -61,6 +78,13 @@ public final class PrisonHelperClient implements ClientModInitializer {
 				new KeyMapping("key.prisonhelper.settings", InputConstants.Type.KEYSYM, InputConstants.KEY_K, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (disconnected) {
+				disconnected = false;
+				snapshot = null;
+				resetRates();
+				saveBest();
+			}
+
 			while (settingsKey.consumeClick()) {
 				screenToOpen = () -> new SettingsScreen(this);
 			}
@@ -74,28 +98,27 @@ public final class PrisonHelperClient implements ClientModInitializer {
 			if (++ticks >= SAMPLE_TICKS) {
 				ticks = 0;
 				sample(client);
+			} else if (config.live) {
+				sampleLive(client);
 			}
 		});
 
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
-			snapshot = null;
-			tracker.reset();
-			refreshPanel();
-		}));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> disconnected = true);
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> saveBest());
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("panel"), (graphics, deltaTracker) -> {
 			Minecraft client = Minecraft.getInstance();
 
-			if (!config.visible || snapshot == null || client.screen instanceof SettingsScreen || client.screen instanceof StyleScreen
-					|| client.screen instanceof SessionsScreen) {
+			if (snapshot == null || client.screen instanceof SettingsScreen || client.screen instanceof StyleScreen
+					|| client.screen instanceof SessionsScreen || client.screen instanceof BestScreen) {
 				return;
 			}
 
-			if (panel == null) {
-				panel = new Panel(client.font, config, data());
+			if (panels == null) {
+				panels = visiblePanels(client.font, data());
 			}
 
-			panel.draw(graphics);
+			panels.forEach(panel -> panel.draw(graphics));
 		});
 
 		registerCommands();
@@ -112,12 +135,50 @@ public final class PrisonHelperClient implements ClientModInitializer {
 			long now = System.nanoTime() / 1_000_000;
 			tracker.sample(now, snapshot, factor(snapshot), config.windowMinutes * 60_000L);
 			record(client, now, snapshot);
+
+			if (config.live) {
+				live.sample(now, snapshot, factor(snapshot));
+			}
 		}
 
 		refreshPanel();
 	}
 
+	/** Follows the scoreboard between two readings of {@link #sample}, so that the counters go up as soon as it changes. */
+	private void sampleLive(Minecraft client) {
+		List<String> lines = SidebarReader.read(client);
+
+		if (lines.equals(liveLines)) {
+			return;
+		}
+
+		liveLines = lines;
+		PrisonSnapshot reading = ScoreboardParser.parse(lines);
+
+		// The server may be halfway through rewriting the scoreboard. If it is really gone, the next full reading notices.
+		if (reading != null) {
+			snapshot = reading;
+			live.sample(System.nanoTime() / 1_000_000, reading, factor(reading));
+			refreshPanel();
+		}
+	}
+
+	private void saveBest() {
+		if (bestUnsaved) {
+			bestUnsaved = false;
+			BEST_FILE.write(best.best());
+		}
+	}
+
+	/** Updates what is kept on disk: the best rates and the session being measured. */
 	void record(Minecraft client, long now, PrisonSnapshot reading) {
+		bestUnsaved |= best.sample(now, reading, factor(reading));
+
+		if (bestUnsaved && now - bestSavedAt >= SAVE_BEST_MS) {
+			bestSavedAt = now;
+			saveBest();
+		}
+
 		Session session = recorder.sample(now, reading, factor(reading));
 
 		if (session == null) {
@@ -153,6 +214,11 @@ public final class PrisonHelperClient implements ClientModInitializer {
 							context.getSource().sendFeedback(Component.translatable("prisonhelper.command.target_set", config.targetRank));
 							return 1;
 						})))
+				.then(literal("live").executes(context -> {
+					setLive(!config.live);
+					context.getSource().sendFeedback(Component.translatable(config.live ? "prisonhelper.command.live_on" : "prisonhelper.command.live_off"));
+					return 1;
+				}))
 				.then(literal("reset").executes(context -> {
 					resetRates();
 					context.getSource().sendFeedback(Component.translatable("prisonhelper.command.reset"));
@@ -182,12 +248,33 @@ public final class PrisonHelperClient implements ClientModInitializer {
 
 	void resetRates() {
 		tracker.reset();
+		live.reset();
+		best.restart();
 		refreshPanel();
 	}
 
-	/** Makes the next frame work out the panel again. */
+	/** Counting starts from zero every time it is turned on. */
+	void setLive(boolean on) {
+		config.live = on;
+		config.save();
+		live.reset();
+		refreshPanel();
+	}
+
+	void clearBest() {
+		best.clear();
+		bestUnsaved = true;
+		saveBest();
+		refreshPanel();
+	}
+
+	List<Panel> visiblePanels(Font font, Panel.Data data) {
+		return Arrays.stream(PanelKind.values()).filter(kind -> kind.visible(config)).map(kind -> new Panel(font, config, data, kind)).toList();
+	}
+
+	/** Makes the next frame work out the panels again. */
 	void refreshPanel() {
-		panel = null;
+		panels = null;
 	}
 
 	SessionStore sessions() {
@@ -217,7 +304,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 	Panel.@Nullable Data data() {
 		return snapshot == null ? null
 				: new Panel.Data(snapshot, tracker.moneyPerMinute(), tracker.tokensPerMinute(), tracker.gemsPerMinute(),
-						sessions.incomeGrowth(), recordingProgress(), false);
+						live.gains(), best.best(), best.progressPercent(), sessions.incomeGrowth(), recordingProgress(), false);
 	}
 
 	/** Real data when there is some, and made-up values otherwise. */

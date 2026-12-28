@@ -320,4 +320,117 @@ class CoreTest {
 		assertTrue(Session.change(0d, 1d).isEmpty());
 		assertEquals("3:05", Numbers.clock(185_900));
 	}
+
+	@Test
+	void liveTotalsOnlyGoUp() {
+		LiveCounter live = new LiveCounter();
+		double before = 0;
+
+		// Twenty readings per second, with a rank purchase, an unrelated purchase and a pause.
+		for (int tick = 0; tick <= 6000; tick++) {
+			double s = tick / 20d;
+			int rank = s >= 100 ? 10290 : 10250;
+			double money = 40e12 + 2.7e12 * s / 60 - RankMath.totalCost(10250, rank, 180) - (s >= 200 ? 10e12 : 0);
+			long tokens = 1_000_000L * tick + (s >= 150 ? 0 : 900_000_000L);
+			live.sample(tick * 50L + (s > 250 ? 600_000 : 0), at(rank, money, tokens, tick / 10), 180);
+			assertTrue(live.gains().money() >= before);
+			before = live.gains().money();
+		}
+
+		LiveCounter.Gains gains = live.gains();
+		// The pause is one tick long in the numbers above, and is not counted.
+		assertEquals(299_950, gains.elapsedMs());
+		assertEquals(13.5e12, gains.money(), 0.6e12);
+		assertEquals(5_998_000_000L, gains.tokens());
+		assertEquals(600, gains.gems(), 1);
+
+		live.reset();
+		assertEquals(new LiveCounter.Gains(0, 0, 0, 0), live.gains());
+	}
+
+	@Test
+	void liveTotalsFollowEveryChange() {
+		LiveCounter live = new LiveCounter();
+		live.sample(0, at(10250, 13.5e12, 1000, 10), 180);
+		live.sample(50, at(10250, 13.6e12, 1250, 11), 180);
+		assertEquals(0.1e12, live.gains().money(), 1);
+		assertEquals(250, live.gains().tokens());
+		assertEquals(1, live.gains().gems());
+	}
+
+	/** Earns at the given rate per minute for some seconds, continuing from the last call. */
+	private static final class Miner {
+		private final BestTracker tracker;
+		private long second;
+		private double earned;
+
+		Miner(BestTracker tracker) {
+			this.tracker = tracker;
+		}
+
+		void mine(int seconds, double perMinute, int rank, double start) {
+			for (int i = 0; i < seconds; i++) {
+				earned += perMinute / 60;
+				tracker.sample(second++ * 1000, at(rank, start + earned, (long) (earned / 1e6), (long) (earned / 1e10)), 180);
+			}
+		}
+	}
+
+	@Test
+	void keepsTheBestRate() {
+		BestTracker tracker = new BestTracker(BestRates.NONE);
+		Miner miner = new Miner(tracker);
+		miner.mine(290, 2e12, 9000, 13.5e12);
+		assertEquals(BestRates.NONE, tracker.best());
+		assertEquals(96, tracker.progressPercent());
+		miner.mine(60, 2e12, 9000, 13.5e12);
+		assertEquals(2e12, tracker.best().money().perMinute(), 0.05e12);
+		miner.mine(400, 3e12, 9000, 13.5e12);
+		miner.mine(900, 1e12, 9100, 13.5e12);
+		assertEquals(3e12, tracker.best().money().perMinute(), 0.08e12);
+		assertEquals(3e6, tracker.best().tokens().perMinute(), 0.03e6);
+		assertEquals(300, tracker.best().gems().perMinute(), 3);
+		assertEquals(9000, tracker.best().money().rank());
+
+		// The records outlive a restart, but not a deletion.
+		tracker.restart();
+		assertEquals(0, tracker.progressPercent());
+		assertEquals(9000, tracker.best().money().rank());
+		tracker.clear();
+		assertEquals(BestRates.NONE, tracker.best());
+	}
+
+	@Test
+	void burstsAreNotRecords() {
+		BestTracker tracker = new BestTracker(BestRates.NONE);
+		Miner miner = new Miner(tracker);
+		miner.mine(400, 2e12, 9000, 13.5e12);
+		miner.mine(1, 50e12 * 60, 9000, 13.5e12);
+		miner.mine(400, 2e12, 9000, 13.5e12);
+		assertEquals(2e12, tracker.best().money().perMinute(), 0.1e12);
+
+		// A prize while doing nothing else.
+		BestTracker idle = new BestTracker(BestRates.NONE);
+		miner = new Miner(idle);
+		miner.mine(400, 0, 9000, 13.5e12);
+		miner.mine(1, 50e12 * 60, 9000, 13.5e12);
+		miner.mine(400, 0, 9000, 13.5e12);
+		assertNull(idle.best().money());
+	}
+
+	/** From 1Qa on, the scoreboard moves in steps of 100T, which says nothing about five minutes of income. */
+	@Test
+	void roundedMoneyIsNotARecord() {
+		BestTracker tracker = new BestTracker(BestRates.NONE);
+
+		for (int s = 0; s <= 2000; s++) {
+			double money = 1e15 + 20e12 * s / 60;
+			Numbers.Amount shown = new Numbers.Amount(Math.round(money / 1e14) * 1e14, 1e14);
+			tracker.sample(s * 1000L, new PrisonSnapshot(10250, shown, null, 1000L * s, null), 180);
+		}
+
+		assertNull(tracker.best().money());
+		assertNull(tracker.best().gems());
+		assertEquals(60_000, tracker.best().tokens().perMinute(), 1);
+	}
 }

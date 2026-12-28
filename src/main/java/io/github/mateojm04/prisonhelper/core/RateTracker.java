@@ -48,6 +48,35 @@ public final class RateTracker {
 		return gems.meter.perMinute(EXACT_MINIMUM_MS);
 	}
 
+	double moneyTotal() {
+		return money.meter.total();
+	}
+
+	long tokensTotal() {
+		return (long) tokens.meter.total();
+	}
+
+	long gemsTotal() {
+		return (long) gems.meter.total();
+	}
+
+	/** Rates that are safe to keep as a record, once there is at least this much measured time. */
+	OptionalDouble moneyRecord(long minimumMs) {
+		return money.meter.record(minimumMs);
+	}
+
+	OptionalDouble tokensRecord(long minimumMs) {
+		return tokens.meter.record(minimumMs);
+	}
+
+	OptionalDouble gemsRecord(long minimumMs) {
+		return gems.meter.record(minimumMs);
+	}
+
+	long moneyMeasuredMs() {
+		return money.meter.measuredMs();
+	}
+
 	private static final class ExactCounter {
 		private final Meter meter = new Meter();
 		private long lastTime = -1;
@@ -60,7 +89,7 @@ public final class RateTracker {
 
 			// A lower value means that the player spent some, so that interval says nothing about the rate.
 			if (lastTime >= 0 && now > lastTime && now - lastTime <= MAX_GAP_MS && value >= lastValue) {
-				meter.add(now - lastTime, value - lastValue, windowMs);
+				meter.add(now - lastTime, value - lastValue, 0, windowMs);
 			}
 
 			lastTime = now;
@@ -87,6 +116,7 @@ public final class RateTracker {
 		private long droppedAt = -1;
 		private long lastTime;
 		private double lastMoney;
+		private double lastResolution;
 		private int lastRank;
 
 		void sample(long now, Numbers.Amount money, int rank, double a, long windowMs) {
@@ -96,7 +126,7 @@ public final class RateTracker {
 			seenRank = rank;
 
 			if (interrupted) {
-				restartFrom(now, money.value(), rank);
+				restartFrom(now, money, rank);
 				return;
 			}
 
@@ -126,7 +156,7 @@ public final class RateTracker {
 				}
 
 				if (now - droppedAt >= DROP_SETTLE_MS) {
-					restartFrom(now, money.value(), rank);
+					restartFrom(now, money, rank);
 				}
 
 				return;
@@ -135,16 +165,18 @@ public final class RateTracker {
 			droppedAt = -1;
 
 			if (now > lastTime) {
-				meter.add(now - lastTime, gain, windowMs);
+				meter.add(now - lastTime, gain, Math.max(lastResolution, money.resolution()), windowMs);
 				lastTime = now;
 				lastMoney = money.value();
+				lastResolution = money.resolution();
 				lastRank = rank;
 			}
 		}
 
-		private void restartFrom(long now, double money, int rank) {
+		private void restartFrom(long now, Numbers.Amount money, int rank) {
 			lastTime = now;
-			lastMoney = money;
+			lastMoney = money.value();
+			lastResolution = money.resolution();
 			lastRank = rank;
 			holdingSince = -1;
 			droppedAt = -1;
