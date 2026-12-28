@@ -1,0 +1,7 @@
+{
+	"providers": [
+		{ "type": "reference", "id": "minecraft:include/space" },
+		{ "type": "ttf", "file": "prisonhelper:share_tech_mono.ttf", "size": 10, "oversample": 6, "shift": [0, 0] },
+		{ "type": "reference", "id": "minecraft:default" }
+	]
+}

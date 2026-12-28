@@ -1,0 +1,205 @@
+package io.github.mateojm04.prisonhelper;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalDouble;
+import java.util.function.DoubleUnaryOperator;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+
+import io.github.mateojm04.prisonhelper.core.Numbers;
+import io.github.mateojm04.prisonhelper.core.PrisonSnapshot;
+import io.github.mateojm04.prisonhelper.core.RankMath;
+
+/** Works out the lines of the panel and draws them. */
+final class Panel {
+	private static final int PADDING = 4;
+	private static final int LINE = 10;
+	private static final int COLUMN_GAP = 10;
+	private static final double RELEVANT_DIFFERENCE = 0.95;
+
+	private record Line(Component label, Component value) {
+	}
+
+	/** What the panel shows: the last reading, the rates per minute and the progress of the session being measured. */
+	record Data(PrisonSnapshot snapshot, OptionalDouble money, OptionalDouble tokens, OptionalDouble gems,
+			OptionalDouble incomeGrowth, @Nullable String recording, boolean example) {
+		static final Data EXAMPLE = new Data(
+				new PrisonSnapshot(10250, new Numbers.Amount(27e12, 0), new Numbers.Amount(302e9, 0), 638_944_765L, 7421L),
+				OptionalDouble.of(2.7e12), OptionalDouble.of(88_463_353), OptionalDouble.of(397.8),
+				OptionalDouble.empty(), null, true);
+	}
+
+	record Bounds(int x, int y, int width, int height) {
+		boolean contains(double px, double py) {
+			return px >= x && px < x + width && py >= y && py < y + height;
+		}
+	}
+
+	private final Component title;
+	private final List<Line> lines = new ArrayList<>();
+	private final int labelWidth;
+	private final int width;
+	private final int height;
+	private final Font font;
+	private final Config config;
+
+	Panel(Font font, Config config, Data data) {
+		this.font = font;
+		this.config = config;
+		title = config.font.apply(Component.translatable(data.example ? "prisonhelper.title.example" : "prisonhelper.title"));
+		int labels = 0;
+		int values = 0;
+
+		for (Row row : Row.values()) {
+			if (!config.hidden.contains(row)) {
+				lines.add(new Line(config.font.apply(row.label()), config.font.apply(value(row, data))));
+			}
+		}
+
+		if (data.recording != null) {
+			lines.add(new Line(config.font.apply(Component.translatable("prisonhelper.row.session")), config.font.apply(Component.literal(data.recording))));
+		}
+
+		for (Line line : lines) {
+			labels = Math.max(labels, font.width(line.label));
+			values = Math.max(values, font.width(line.value));
+		}
+
+		labelWidth = labels;
+		width = PADDING * 2 + Math.max(font.width(title), lines.isEmpty() ? 0 : labels + COLUMN_GAP + values);
+		height = PADDING * 2 + LINE * (lines.size() + 1);
+	}
+
+	Bounds bounds(int screenWidth, int screenHeight) {
+		int scaledWidth = Math.round(width * scale());
+		int scaledHeight = Math.round(height * scale());
+		int x = (int) Math.round(config.x * Math.max(0, screenWidth - scaledWidth));
+		int y = (int) Math.round(config.y * Math.max(0, screenHeight - scaledHeight));
+		return new Bounds(x, y, scaledWidth, scaledHeight);
+	}
+
+	private float scale() {
+		return config.scalePercent / 100f;
+	}
+
+	/** Draws the panel at the place the player chose. */
+	void draw(GuiGraphicsExtractor graphics) {
+		Bounds bounds = bounds(graphics.guiWidth(), graphics.guiHeight());
+		draw(graphics, bounds.x, bounds.y, scale());
+	}
+
+	/** Draws the panel in the middle of an area, smaller than usual if it would not fit. */
+	void drawCentered(GuiGraphicsExtractor graphics, int left, int right, int screenHeight) {
+		float fitting = Math.min(scale(), Math.min((right - left) / (float) width, (screenHeight - 8) / (float) height));
+		draw(graphics, (left + right - width * fitting) / 2, (screenHeight - height * fitting) / 2, fitting);
+	}
+
+	private void draw(GuiGraphicsExtractor graphics, float left, float top, float scale) {
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(left, top);
+		graphics.pose().scale(scale);
+		graphics.fill(0, 0, width, height, config.backgroundColor);
+		graphics.text(font, title, PADDING, PADDING, config.titleColor, true);
+		int y = PADDING + LINE;
+
+		for (Line line : lines) {
+			graphics.text(font, line.label, PADDING, y, config.labelColor, true);
+			graphics.text(font, line.value, PADDING + labelWidth + COLUMN_GAP, y, config.valueColor, true);
+			y += LINE;
+		}
+
+		graphics.pose().popMatrix();
+	}
+
+	private Component value(Row row, Data data) {
+		return switch (row) {
+			case RANK -> Component.literal(Numbers.integer(data.snapshot.rank()));
+			case MONEY_MIN -> rate(data.snapshot.money(), data.money, v -> v);
+			case MONEY_HOUR -> rate(data.snapshot.money(), data.money, v -> v * 60);
+			case TOKENS_MIN -> rate(data.snapshot.tokens(), data.tokens, v -> v);
+			case TOKENS_HOUR -> rate(data.snapshot.tokens(), data.tokens, v -> v * 60);
+			case GEMS_MIN -> rate(data.snapshot.gems(), data.gems, v -> v);
+			case GEMS_HOUR -> rate(data.snapshot.gems(), data.gems, v -> v * 60);
+			case REACHABLE -> data.snapshot.money() == null ? unknown() : Component.literal(Numbers.integer(
+					RankMath.reachable(data.snapshot.rank(), data.snapshot.money().value(), PrisonHelperClient.factor(data.snapshot))));
+			case TARGET -> target(data) == 0 ? translated("no_target") : Component.literal(Numbers.integer(target(data)));
+			case MISSING -> missing(data);
+			case ETA -> eta(data);
+		};
+	}
+
+	private int target(Data data) {
+		return config.targetRank == 0 && data.example ? 11_000 : config.targetRank;
+	}
+
+	private static Component rate(@Nullable Object shown, OptionalDouble perMinute, DoubleUnaryOperator conversion) {
+		if (shown == null) {
+			return unknown();
+		}
+
+		return perMinute.isEmpty() ? translated("measuring") : Component.literal(Numbers.format(conversion.applyAsDouble(perMinute.getAsDouble())));
+	}
+
+	private Component missing(Data data) {
+		if (target(data) == 0 || data.snapshot.money() == null) {
+			return unknown();
+		}
+
+		double missing = missingMoney(data);
+		return missing <= 0 ? translated("done") : Component.literal(Numbers.format(missing));
+	}
+
+	private Component eta(Data data) {
+		if (target(data) == 0 || data.snapshot.money() == null) {
+			return unknown();
+		}
+
+		double missing = missingMoney(data);
+
+		if (missing <= 0) {
+			return translated("done");
+		}
+
+		if (data.money.isEmpty()) {
+			return translated("measuring");
+		}
+
+		double perMinute = data.money.getAsDouble();
+
+		if (perMinute <= 0) {
+			return translated("never");
+		}
+
+		double longest = missing / perMinute;
+		String text = Numbers.duration(longest);
+
+		// The saved sessions tell how much the income grows with the rank, which shortens the wait.
+		if (data.incomeGrowth.isPresent()) {
+			double shortest = RankMath.minutes(data.snapshot.rank(), target(data), data.snapshot.money().value(),
+					PrisonHelperClient.factor(data.snapshot), perMinute, data.incomeGrowth.getAsDouble());
+
+			if (shortest < longest * RELEVANT_DIFFERENCE) {
+				text = Numbers.duration(shortest) + " - " + text;
+			}
+		}
+
+		return Component.literal(text);
+	}
+
+	private double missingMoney(Data data) {
+		return RankMath.totalCost(data.snapshot.rank(), target(data), PrisonHelperClient.factor(data.snapshot)) - data.snapshot.money().value();
+	}
+
+	private static Component unknown() {
+		return Component.literal("-");
+	}
+
+	private static Component translated(String key) {
+		return Component.translatable("prisonhelper.value." + key);
+	}
+}

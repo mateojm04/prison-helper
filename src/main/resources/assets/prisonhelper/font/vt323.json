@@ -1,0 +1,7 @@
+{
+	"providers": [
+		{ "type": "reference", "id": "minecraft:include/space" },
+		{ "type": "ttf", "file": "prisonhelper:vt323.ttf", "size": 12, "oversample": 6, "shift": [0, 0] },
+		{ "type": "reference", "id": "minecraft:default" }
+	]
+}

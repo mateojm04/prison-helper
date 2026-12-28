@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "prisonhelper",
+	"version": "${version}",
+	"name": "Prison Helper",
+	"description": "Rates, rank costs and time left for the Prison mode of Advancius. / Ritmos, costes de rango y tiempo restante para el Prison de Advancius.",
+	"authors": ["mateojm04"],
+	"license": ["MIT", "OFL-1.1"],
+	"environment": "client",
+	"entrypoints": {
+		"client": ["io.github.mateojm04.prisonhelper.PrisonHelperClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~26.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
