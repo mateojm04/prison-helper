@@ -35,7 +35,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 import io.github.mateojm04.prisonhelper.core.BestRates;
 import io.github.mateojm04.prisonhelper.core.BestTracker;
-import io.github.mateojm04.prisonhelper.core.LiveCounter;
+import io.github.mateojm04.prisonhelper.core.LiveRates;
 import io.github.mateojm04.prisonhelper.core.Numbers;
 import io.github.mateojm04.prisonhelper.core.PrisonSnapshot;
 import io.github.mateojm04.prisonhelper.core.RankMath;
@@ -44,7 +44,7 @@ import io.github.mateojm04.prisonhelper.core.ScoreboardParser;
 import io.github.mateojm04.prisonhelper.core.Session;
 import io.github.mateojm04.prisonhelper.core.SessionRecorder;
 
-/** Reads the scoreboard once per second, or every tick while counting live, and shows the results. It never sends anything to the server. */
+/** Reads the scoreboard once per second, or every tick for the live rates, and shows the results. It never sends anything to the server. */
 public final class PrisonHelperClient implements ClientModInitializer {
 	public static final String MOD_ID = "prisonhelper";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -56,7 +56,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 
 	private final Config config = Config.load();
 	private final RateTracker tracker = new RateTracker();
-	private final LiveCounter live = new LiveCounter();
+	private final LiveRates live = new LiveRates();
 	private final BestTracker best = new BestTracker(Objects.requireNonNullElse(BEST_FILE.read(), BestRates.NONE));
 	private boolean bestUnsaved;
 	private long bestSavedAt = System.nanoTime() / 1_000_000;
@@ -144,7 +144,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		refreshPanel();
 	}
 
-	/** Follows the scoreboard between two readings of {@link #sample}, so that the counters go up as soon as it changes. */
+	/** Follows the scoreboard between two readings of {@link #sample}, so that the rates change as soon as it does. */
 	private void sampleLive(Minecraft client) {
 		List<String> lines = SidebarReader.read(client);
 
@@ -253,7 +253,6 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		refreshPanel();
 	}
 
-	/** Counting starts from zero every time it is turned on. */
 	void setLive(boolean on) {
 		config.live = on;
 		config.save();
@@ -303,8 +302,10 @@ public final class PrisonHelperClient implements ClientModInitializer {
 	/** Null while the Prison scoreboard is not on screen. */
 	Panel.@Nullable Data data() {
 		return snapshot == null ? null
-				: new Panel.Data(snapshot, tracker.moneyPerMinute(), tracker.tokensPerMinute(), tracker.gemsPerMinute(),
-						live.gains(), best.best(), best.progressPercent(), sessions.incomeGrowth(), recordingProgress(), false);
+				: new Panel.Data(snapshot, config.live ? live.moneyPerMinute() : tracker.moneyPerMinute(),
+						config.live ? live.tokensPerMinute() : tracker.tokensPerMinute(),
+						config.live ? live.gemsPerMinute() : tracker.gemsPerMinute(), tracker.moneyPerMinute(),
+						best.best(), best.progressPercent(), sessions.incomeGrowth(), recordingProgress(), false);
 	}
 
 	/** Real data when there is some, and made-up values otherwise. */

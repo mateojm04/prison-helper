@@ -12,7 +12,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import io.github.mateojm04.prisonhelper.core.BestRates;
-import io.github.mateojm04.prisonhelper.core.LiveCounter;
 import io.github.mateojm04.prisonhelper.core.Numbers;
 import io.github.mateojm04.prisonhelper.core.PrisonSnapshot;
 import io.github.mateojm04.prisonhelper.core.RankMath;
@@ -28,15 +27,15 @@ final class Panel {
 	}
 
 	/**
-	 * What the panels show: the last reading, the rates per minute, what was earned since the live count started, the
+	 * What the panels show: the last reading, the rates per minute, the steady income that the time left is based on, the
 	 * best rates and the progress of the session being measured.
 	 */
-	record Data(PrisonSnapshot snapshot, OptionalDouble money, OptionalDouble tokens, OptionalDouble gems, LiveCounter.Gains live,
+	record Data(PrisonSnapshot snapshot, OptionalDouble money, OptionalDouble tokens, OptionalDouble gems, OptionalDouble steadyMoney,
 			BestRates best, int bestProgress, OptionalDouble incomeGrowth, @Nullable String recording, boolean example) {
 		static final Data EXAMPLE = new Data(
 				new PrisonSnapshot(10250, new Numbers.Amount(27e12, 0), new Numbers.Amount(302e9, 0), 638_944_765L, 7421L),
 				OptionalDouble.of(2.7e12), OptionalDouble.of(88_463_353), OptionalDouble.of(397.8),
-				new LiveCounter.Gains(300_000, 13.5e12, 442_316_764, 1989),
+				OptionalDouble.of(2.7e12),
 				new BestRates(new BestRates.Best(2.9e12, 10240), new BestRates.Best(95_120_400, 10240), new BestRates.Best(431, 10180)), 99,
 				OptionalDouble.empty(), null, true);
 	}
@@ -86,13 +85,9 @@ final class Panel {
 	}
 
 	private void addMainLines(Data data) {
-		if (config.live) {
-			addLine(Component.translatable("prisonhelper.row.live"), Component.literal(Numbers.clock(data.live.elapsedMs())));
-		}
-
 		for (Row row : Row.values()) {
 			if (!config.hidden.contains(row)) {
-				addLine(row.label(config.live), value(row, data));
+				addLine(row.label(), value(row, data));
 			}
 		}
 
@@ -157,20 +152,17 @@ final class Panel {
 	private Component value(Row row, Data data) {
 		return switch (row) {
 			case RANK -> Component.literal(Numbers.integer(data.snapshot.rank()));
-			case MONEY_MIN -> config.live ? earned(data.snapshot.money(), Numbers.format(data.live.money()))
-					: rate(data.snapshot.money(), data.money, v -> v);
+			case MONEY_MIN -> rate(data.snapshot.money(), data.money, v -> v);
 			case MONEY_HOUR -> rate(data.snapshot.money(), data.money, v -> v * 60);
-			case TOKENS_MIN -> config.live ? earned(data.snapshot.tokens(), Numbers.integer(data.live.tokens()))
-					: rate(data.snapshot.tokens(), data.tokens, v -> v);
+			case TOKENS_MIN -> rate(data.snapshot.tokens(), data.tokens, v -> v);
 			case TOKENS_HOUR -> rate(data.snapshot.tokens(), data.tokens, v -> v * 60);
-			case GEMS_MIN -> config.live ? earned(data.snapshot.gems(), Numbers.integer(data.live.gems()))
-					: rate(data.snapshot.gems(), data.gems, v -> v);
+			case GEMS_MIN -> rate(data.snapshot.gems(), data.gems, v -> v);
 			case GEMS_HOUR -> rate(data.snapshot.gems(), data.gems, v -> v * 60);
 			case REACHABLE -> data.snapshot.money() == null ? unknown() : Component.literal(Numbers.integer(
 					RankMath.reachable(data.snapshot.rank(), data.snapshot.money().value(), PrisonHelperClient.factor(data.snapshot))));
 			case TARGET -> targetText(data);
 			case MISSING -> missing(data);
-			case ETA -> eta(data, data.money, translated("measuring"));
+			case ETA -> eta(data, data.steadyMoney, translated("measuring"));
 		};
 	}
 
@@ -197,10 +189,6 @@ final class Panel {
 
 	private static Component progress(Data data) {
 		return Component.translatable("prisonhelper.value.measuring_percent", data.bestProgress);
-	}
-
-	private static Component earned(@Nullable Object shown, String amount) {
-		return shown == null ? unknown() : Component.literal("+" + amount);
 	}
 
 	private Component targetText(Data data) {

@@ -22,7 +22,7 @@ public final class Config {
 	public double bestX = 0.99;
 	public double bestY = 0.01;
 	public int bestScalePercent = 100;
-	/** Shows what has been earned so far, as it goes up, in place of the values per minute. */
+	/** Shows the rates of the last few seconds in place of the average ones. */
 	public boolean live = false;
 	public int windowMinutes = 5;
 	/** Zero means that there is no target. */

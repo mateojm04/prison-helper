@@ -101,7 +101,7 @@ final class SettingsScreen extends Screen {
 
 	private Component rowText(Row row) {
 		boolean shown = !config.hidden.contains(row);
-		return Component.literal(shown ? "✔ " : "✘ ").append(row.label(config.live)).withStyle(shown ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+		return Component.literal(shown ? "✔ " : "✘ ").append(row.label()).withStyle(shown ? ChatFormatting.GREEN : ChatFormatting.GRAY);
 	}
 
 	private Component visibleText() {

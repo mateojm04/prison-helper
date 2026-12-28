@@ -74,15 +74,11 @@
 	"prisonhelper.best.clear": "Delete best rate",
 	"prisonhelper.best.clear.confirm": "Click again to delete it",
 	"prisonhelper.best.clear.tooltip": "Forgets the saved records and looks for new ones.\n\nUse it if you lost a booster and can no longer reach that rate.",
-	"prisonhelper.row.live": "Live",
-	"prisonhelper.row.money_live": "Money earned",
-	"prisonhelper.row.tokens_live": "Tokens earned",
-	"prisonhelper.row.gems_live": "Gems earned",
 	"prisonhelper.value.measuring_percent": "measuring %s%%",
 	"prisonhelper.screen.live_on": "Live data: on",
 	"prisonhelper.screen.live_off": "Live data: off",
-	"prisonhelper.screen.live.tooltip": "Counts everything you earn from now on, and goes up as soon as the scoreboard changes. It replaces the values per minute.\n\nSpending does not lower it. \"Restart rates\" sets it back to zero.",
+	"prisonhelper.screen.live.tooltip": "Shows your rates of the last few seconds, and updates them as soon as the scoreboard changes. They move more than the average ones.\n\nThe time left still uses the average, so that it does not jump around.",
 	"prisonhelper.screen.best.tooltip": "A separate panel with the best rate you have kept up for 5 minutes, and how long the target rank would take at that rate.",
-	"prisonhelper.command.live_on": "Live data on. Counting from zero.",
+	"prisonhelper.command.live_on": "Live data on.",
 	"prisonhelper.command.live_off": "Live data off."
 }

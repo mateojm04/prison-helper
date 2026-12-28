@@ -321,41 +321,67 @@ class CoreTest {
 		assertEquals("3:05", Numbers.clock(185_900));
 	}
 
+	/** Twenty readings per second with an income that starts at 2.7T and doubles after a minute. */
 	@Test
-	void liveTotalsOnlyGoUp() {
-		LiveCounter live = new LiveCounter();
-		double before = 0;
+	void liveRatesFollowTheIncome() {
+		LiveRates live = new LiveRates();
+		double earned = 0;
 
-		// Twenty readings per second, with a rank purchase, an unrelated purchase and a pause.
-		for (int tick = 0; tick <= 6000; tick++) {
-			double s = tick / 20d;
-			int rank = s >= 100 ? 10290 : 10250;
-			double money = 40e12 + 2.7e12 * s / 60 - RankMath.totalCost(10250, rank, 180) - (s >= 200 ? 10e12 : 0);
-			long tokens = 1_000_000L * tick + (s >= 150 ? 0 : 900_000_000L);
-			live.sample(tick * 50L + (s > 250 ? 600_000 : 0), at(rank, money, tokens, tick / 10), 180);
-			assertTrue(live.gains().money() >= before);
-			before = live.gains().money();
+		for (int tick = 0; tick <= 3400; tick++) {
+			double perMinute = tick <= 1200 ? 2.7e12 : tick <= 2400 ? 5.4e12 : 0;
+			earned += perMinute / 1200;
+			live.sample(tick * 50L, at(10250, 13.5e12 + earned, (long) (earned / 1e6), (long) (earned / 1e10)), 180);
+
+			if (tick == 20) {
+				assertTrue(live.moneyPerMinute().isEmpty());
+			}
+
+			// Ready after a few seconds, and settled ten seconds after the change.
+			if (tick >= 140 && tick <= 1200 || tick >= 1420 && tick <= 2400) {
+				assertEquals(perMinute, live.moneyPerMinute().getAsDouble(), perMinute * 0.05, "money at tick " + tick);
+				assertEquals(perMinute / 1e6, live.tokensPerMinute().getAsDouble(), perMinute / 1e6 * 0.05, "tokens at tick " + tick);
+				assertEquals(perMinute / 1e10, live.gemsPerMinute().getAsDouble(), perMinute / 1e10 * 0.05, "gems at tick " + tick);
+			}
+
+			// The first seconds of the higher income already show.
+			if (tick == 1260) {
+				assertTrue(live.moneyPerMinute().getAsDouble() > 3.1e12);
+			}
+
+			if (tick == 2700) {
+				assertTrue(live.moneyPerMinute().getAsDouble() < 2.7e12);
+			}
 		}
 
-		LiveCounter.Gains gains = live.gains();
-		// The pause is one tick long in the numbers above, and is not counted.
-		assertEquals(299_950, gains.elapsedMs());
-		assertEquals(13.5e12, gains.money(), 0.6e12);
-		assertEquals(5_998_000_000L, gains.tokens());
-		assertEquals(600, gains.gems(), 1);
-
+		assertEquals(0, live.moneyPerMinute().getAsDouble());
 		live.reset();
-		assertEquals(new LiveCounter.Gains(0, 0, 0, 0), live.gains());
+		assertTrue(live.moneyPerMinute().isEmpty());
 	}
 
 	@Test
-	void liveTotalsFollowEveryChange() {
-		LiveCounter live = new LiveCounter();
-		live.sample(0, at(10250, 13.5e12, 1000, 10), 180);
-		live.sample(50, at(10250, 13.6e12, 1250, 11), 180);
-		assertEquals(0.1e12, live.gains().money(), 1);
-		assertEquals(250, live.gains().tokens());
-		assertEquals(1, live.gains().gems());
+	void liveRatesSurviveRankUpsAndSpending() {
+		LiveRates live = new LiveRates();
+		int rank = 10250;
+		double money = 0;
+		double worst = 0;
+
+		for (int tick = 0; tick <= 6000; tick++) {
+			money += 2.7e12 / 1200;
+
+			while (money >= RankMath.cost(rank, 180)) {
+				money -= RankMath.cost(rank++, 180);
+			}
+
+			long tokens = 1000L * tick + (tick >= 3000 ? 0 : 9_000_000);
+			live.sample(tick * 50L, at(rank, money, tokens, 0), 180);
+
+			if (tick > 600) {
+				worst = Math.max(worst, Math.abs(live.moneyPerMinute().getAsDouble() / 2.7e12 - 1));
+				assertEquals(1_200_000, live.tokensPerMinute().getAsDouble(), 12_000);
+			}
+		}
+
+		assertTrue(worst < 0.35, "error " + worst);
 	}
 
 	/** Earns at the given rate per minute for some seconds, continuing from the last call. */

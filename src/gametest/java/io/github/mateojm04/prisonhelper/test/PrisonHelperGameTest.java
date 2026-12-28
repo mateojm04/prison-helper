@@ -91,12 +91,19 @@ public class PrisonHelperGameTest implements FabricClientGameTest {
 			context.clickScreenButton("gui.done");
 			context.waitTicks(25);
 
-			for (int i = 1; i <= 3; i++) {
-				setLine(server, 2, String.format(java.util.Locale.ROOT, "Money: %.1fT / 302B", 20 + 0.3 * i));
-				setLine(server, 3, String.format(java.util.Locale.ROOT, "Tokens: %,d", 400_000_000L + 1_234_567L * i));
-				setLine(server, 4, String.format(java.util.Locale.ROOT, "Gems: %,d", 9000 + 7 * i));
-				context.waitTicks(4);
-				context.takeScreenshot("4g-live-" + i);
+			// The live rates are ready within seconds and follow a change of income.
+			double money = 20;
+
+			for (int i = 1; i <= 60; i++) {
+				money += i <= 40 ? 0.05 : 0.15;
+				setLine(server, 2, String.format(java.util.Locale.ROOT, "Money: %.1fT / 302B", money));
+				setLine(server, 3, String.format(java.util.Locale.ROOT, "Tokens: %,d", 400_000_000L + (long) (30e6 * money)));
+				setLine(server, 4, String.format(java.util.Locale.ROOT, "Gems: %,d", 9000 + (long) (100 * money)));
+				context.waitTicks(5);
+
+				if (i == 40 || i == 46 || i == 60) {
+					context.takeScreenshot("4g-live-" + i);
+				}
 			}
 
 			context.getInput().pressKey(InputConstants.KEY_K);

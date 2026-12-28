@@ -74,15 +74,11 @@
 	"prisonhelper.best.clear": "Borrar mejor ritmo",
 	"prisonhelper.best.clear.confirm": "Clic otra vez para borrarlo",
 	"prisonhelper.best.clear.tooltip": "Olvida los récords guardados y busca otros nuevos.\n\nÚsalo si perdiste un multiplicador y ya no puedes alcanzar ese ritmo.",
-	"prisonhelper.row.live": "En vivo",
-	"prisonhelper.row.money_live": "Money ganado",
-	"prisonhelper.row.tokens_live": "Tokens ganados",
-	"prisonhelper.row.gems_live": "Gemas ganadas",
 	"prisonhelper.value.measuring_percent": "midiendo %s%%",
 	"prisonhelper.screen.live_on": "Datos en vivo: sí",
 	"prisonhelper.screen.live_off": "Datos en vivo: no",
-	"prisonhelper.screen.live.tooltip": "Cuenta todo lo que ganas desde ahora y sube en cuanto cambia el scoreboard. Sustituye a los valores por minuto.\n\nGastar no lo baja. \"Reiniciar ritmos\" lo pone a cero.",
+	"prisonhelper.screen.live.tooltip": "Muestra tus ritmos de los últimos segundos y los actualiza en cuanto cambia el scoreboard. Se mueven más que los del promedio.\n\nEl tiempo restante sigue usando el promedio para que no dé saltos.",
 	"prisonhelper.screen.best.tooltip": "Un panel aparte con el mejor ritmo que has mantenido durante 5 minutos y cuánto tardarías en llegar al rango objetivo con ese ritmo.",
-	"prisonhelper.command.live_on": "Datos en vivo activados. Se cuenta desde cero.",
+	"prisonhelper.command.live_on": "Datos en vivo activados.",
 	"prisonhelper.command.live_off": "Datos en vivo desactivados."
 }
