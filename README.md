@@ -6,7 +6,7 @@
 
 ## English
 
-A client-side Fabric mod for Minecraft 26.1.2 that reads the scoreboard of the Prison mode on Advancius and works out your rates and rank costs.
+A client-side Fabric mod for Minecraft 26.1.2 or 1.21.11 that reads the scoreboard of the Prison mode on Advancius and works out your rates and rank costs.
 
 It only reads what is already on your screen. It does not automate anything, click, or send commands to the server.
 
