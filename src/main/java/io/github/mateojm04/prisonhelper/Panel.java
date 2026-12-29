@@ -159,9 +159,9 @@ final class Panel {
 	}
 
 	/** Draws the panel in the middle of an area, smaller than usual if it would not fit. */
-	void drawCentered(GuiGraphicsExtractor graphics, int left, int right, int screenHeight) {
-		float fitting = Math.min(scale(graphics.guiWidth()), Math.min((right - left) / (float) width, (screenHeight - 8) / (float) height));
-		draw(graphics, (left + right - width * fitting) / 2, (screenHeight - height * fitting) / 2, fitting);
+	void drawCentered(GuiGraphicsExtractor graphics, int left, int right, int top, int bottom) {
+		float fitting = Math.min(scale(graphics.guiWidth()), Math.min((right - left) / (float) width, (bottom - top) / (float) height));
+		draw(graphics, (left + right - width * fitting) / 2, (top + bottom - height * fitting) / 2, fitting);
 	}
 
 	private void draw(GuiGraphicsExtractor graphics, float left, float top, float scale) {

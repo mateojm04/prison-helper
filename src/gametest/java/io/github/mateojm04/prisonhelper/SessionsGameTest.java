@@ -23,7 +23,7 @@ public class SessionsGameTest implements FabricClientGameTest {
 			context.getInput().pressKey(InputConstants.KEY_K);
 			context.waitTicks(5);
 			context.takeScreenshot("8-settings");
-			context.clickScreenButton("prisonhelper.screen.sessions");
+			context.clickScreenButton("prisonhelper.menu.sessions");
 			context.waitTicks(3);
 			context.takeScreenshot("8a-sessions-empty");
 			measure(context, 8767, 2.04e12, 89_362_715, 394, 0);
@@ -40,10 +40,12 @@ public class SessionsGameTest implements FabricClientGameTest {
 			});
 
 			// The delete button needs two clicks.
-			clickDelete(context);
+			context.clickScreenButton("✘");
+			context.waitTicks(3);
 			context.takeScreenshot("8c-confirm");
 			context.runOnClient(client -> check(((SessionsScreen) client.screen).mod.sessions().size() == 2, "first click only asks"));
-			clickDelete(context);
+			context.clickScreenButton("?");
+			context.waitTicks(3);
 			context.runOnClient(client -> check(((SessionsScreen) client.screen).mod.sessions().size() == 1, "second click deletes"));
 
 			context.runOnClient(client -> {
@@ -86,17 +88,6 @@ public class SessionsGameTest implements FabricClientGameTest {
 
 			check(mod.recordingProgress() == null, "finished");
 		});
-		context.waitTicks(3);
-	}
-
-	private static void clickDelete(ClientGameTestContext context) {
-		double[] point = context.computeOnClient(client -> {
-			double scale = client.getWindow().getGuiScale();
-			int top = Math.max(4, (client.screen.height - 236) / 2);
-			return new double[] {(client.screen.width / 2 + 130) * scale, (top + 12 + 22 + 10) * scale};
-		});
-		context.getInput().setCursorPos(point[0], point[1]);
-		context.getInput().pressMouse(0);
 		context.waitTicks(3);
 	}
 

@@ -11,6 +11,10 @@ stonecutter.parameters {
 	replacements.string(current.parsed < '26.1') {
 		replace('GuiGraphicsExtractor', 'GuiGraphics')
 		replace('extractRenderState(', 'render(')
+		replace('extractBackground(', 'renderBackground(')
+		replace('extractContents(', 'renderContents(')
+		replace('extractWidgetRenderState(', 'renderWidget(')
+		replace('graphics.item(', 'graphics.renderItem(')
 		replace('graphics.text(', 'graphics.drawString(')
 		replace('graphics.centeredText(', 'graphics.drawCenteredString(')
 		replace('graphics.outline(', 'graphics.renderOutline(')

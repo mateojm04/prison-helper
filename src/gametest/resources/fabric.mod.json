@@ -7,7 +7,7 @@
 		"fabric-client-gametest": [
 			"io.github.mateojm04.prisonhelper.EventsGameTest",
 			"io.github.mateojm04.prisonhelper.SessionsGameTest",
-			"io.github.mateojm04.prisonhelper.test.PrisonHelperGameTest"
+			"io.github.mateojm04.prisonhelper.PrisonHelperGameTest"
 		]
 	},
 	"depends": { "prisonhelper": "*" }

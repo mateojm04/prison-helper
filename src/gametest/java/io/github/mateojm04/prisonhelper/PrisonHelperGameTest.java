@@ -1,4 +1,6 @@
-package io.github.mateojm04.prisonhelper.test;
+package io.github.mateojm04.prisonhelper;
+
+import java.util.function.Function;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -47,31 +49,47 @@ public class PrisonHelperGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			context.takeScreenshot("3-settings-en");
 			int[] size = context.computeOnClient(client -> new int[] {client.getWindow().getWidth(), client.getWindow().getHeight()});
-			// Hide the rank and set a target.
-			context.getInput().setCursorPos(size[0] * 0.38, size[1] * 0.148);
-			context.getInput().pressMouse(0);
-			context.getInput().setCursorPos(size[0] * 0.64, size[1] * 0.698);
-			context.getInput().pressMouse(0);
+			// Set a target and look at the help of the average.
+			click(context, screen -> new int[] {screen.left + screen.contentWidth - 20, screen.top + 14 + 9});
 			context.getInput().typeChars("11000");
 			context.waitTicks(2);
+			context.clickScreenButton("prisonhelper.menu.live");
+			context.waitTicks(2);
+			context.clickScreenButton("10");
+			context.waitTicks(20);
 			context.takeScreenshot("3b-target");
+			Config config = context.computeOnClient(client -> ((MenuScreen) client.screen).config);
+			check(config.targetRank == 11_000 && config.live && config.windowMinutes == 10, "target, live data and average");
+			context.clickScreenButton("5");
+
+			// Hide the rank.
+			context.clickScreenButton("prisonhelper.menu.panel");
+			context.waitTicks(2);
+			context.clickScreenButton("prisonhelper.row.rank");
+			context.waitTicks(2);
+			context.takeScreenshot("3c-panel");
+			check(config.hidden.contains(Row.RANK), "rank hidden");
+			context.clickScreenButton("prisonhelper.menu.best");
+			context.waitTicks(2);
+			context.takeScreenshot("3d-best");
+
+			context.clickScreenButton("prisonhelper.menu.move");
+			context.waitTicks(3);
+			context.takeScreenshot("4-move");
 			context.getInput().setCursorPos(size[0] * 0.03, size[1] * 0.4);
 			context.getInput().holdMouse(0);
 			context.waitTicks(2);
 			context.getInput().setCursorPos(size[0] * 0.6, size[1] * 0.7);
 			context.waitTicks(2);
-			context.takeScreenshot("4-dragging");
+			context.takeScreenshot("4a-dragging");
 			context.getInput().releaseMouse(0);
-			context.getInput().scroll(0, -1);
-			context.getInput().scroll(0, -1);
-			context.getInput().scroll(0, -1);
-			context.getInput().scroll(0, -1);
+
+			for (int i = 0; i < 4; i++) {
+				context.getInput().scroll(0, -1);
+			}
+
 			context.waitTicks(2);
-			context.takeScreenshot("4b-smaller");
-			context.getInput().setCursorPos(size[0] * 0.6, size[1] * 0.78);
-			context.waitTicks(20);
-			context.takeScreenshot("4c-tooltip");
-			// Drag the best rate panel too, turn on the live count and open the settings of the best rate.
+			check(config.x > 0.3 && config.scalePercent == 80, "panel moved and resized");
 			context.getInput().setCursorPos(size[0] * 0.95, size[1] * 0.05);
 			context.getInput().holdMouse(0);
 			context.waitTicks(2);
@@ -79,15 +97,11 @@ public class PrisonHelperGameTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			context.getInput().releaseMouse(0);
 			context.waitTicks(2);
-			context.takeScreenshot("4d-best-moved");
-			context.clickScreenButton("prisonhelper.screen.live_off");
-			context.waitTicks(3);
-			context.takeScreenshot("4e-live-settings");
-			context.clickScreenButton("prisonhelper.best.title");
-			context.waitTicks(3);
-			context.takeScreenshot("4f-best-settings");
-			context.clickScreenButton("gui.back");
+			check(config.bestX < 0.8, "best rate panel moved");
+			context.takeScreenshot("4b-moved");
+			context.clickScreenButton("gui.done");
 			context.waitTicks(2);
+			context.runOnClient(client -> check(client.screen instanceof BestScreen, "back in the section it came from"));
 			context.clickScreenButton("gui.done");
 			context.waitTicks(25);
 
@@ -108,43 +122,31 @@ public class PrisonHelperGameTest implements FabricClientGameTest {
 
 			context.getInput().pressKey(InputConstants.KEY_K);
 			context.waitTicks(5);
-			context.clickScreenButton("prisonhelper.screen.style");
+			context.clickScreenButton("prisonhelper.menu.style");
 			context.waitTicks(3);
 
 			// Pick a colour for each part and try every font.
 			String[] parts = {"background", "title", "labels", "values"};
-			double[] swatches = {14, 10, 12, 9};
+			int[] swatches = {14, 10, 12, 9};
 
 			for (int i = 0; i < parts.length; i++) {
 				context.clickScreenButton("prisonhelper.part." + parts[i]);
 				context.waitTicks(1);
-				int swatch = (int) swatches[i];
-				double[] point = context.computeOnClient(client -> {
-					double scale = client.getWindow().getGuiScale();
-					int top = Math.max(26, (client.screen.height - 8 * 22) / 2);
-					return new double[] {(Math.max(6, (client.screen.width - 244 - 170) / 2) + swatch * 15 + 7) * scale, (top + 22 + 8) * scale};
-				});
-				context.getInput().setCursorPos(point[0], point[1]);
-				context.getInput().pressMouse(0);
+				int swatch = swatches[i];
+				click(context, screen -> ((StyleScreen) screen).swatchCenter(swatch));
 				context.waitTicks(1);
 			}
 
-			for (int i = 0; i < 6; i++) {
-				int index = i;
-				double[] point = context.computeOnClient(client -> {
-					double scale = client.getWindow().getGuiScale();
-					int top = Math.max(26, (client.screen.height - 8 * 22) / 2);
-					return new double[] {(Math.max(6, (client.screen.width - 244 - 170) / 2) + index % 3 * 82 + 20) * scale,
-							(top + 5 * 22 - 2 + index / 3 * 22 + 10) * scale};
-				});
-				context.getInput().setCursorPos(point[0], point[1]);
-				context.getInput().pressMouse(0);
+			check(config.titleColor == 0xFF55FF55 && config.valueColor == 0xFFFFFF55, "colors of the palette");
+			context.takeScreenshot("7-style");
+
+			for (PanelFont font : PanelFont.values()) {
+				context.clickScreenButton(font.title().getString());
 				context.waitTicks(3);
-				context.takeScreenshot("7-font-" + i);
+				check(config.font == font, "font chosen");
+				context.takeScreenshot("7-font-" + font.ordinal());
 			}
 
-			context.clickScreenButton("gui.back");
-			context.waitTicks(2);
 			context.clickScreenButton("gui.done");
 			context.runOnClient(client -> {
 				client.getLanguageManager().setSelected("es_mx");
@@ -155,7 +157,39 @@ public class PrisonHelperGameTest implements FabricClientGameTest {
 			context.takeScreenshot("5-moved-es");
 			context.getInput().pressKey(InputConstants.KEY_K);
 			context.waitTicks(5);
-			context.takeScreenshot("6-settings-es");
+			screenshotAll(context, "6-es-");
+
+			// The smallest window that the game supports.
+			context.runOnClient(client -> client.getWindow().setWindowed(640, 480));
+			context.waitTicks(10);
+			screenshotAll(context, "6-small-");
+			context.runOnClient(client -> client.getWindow().setWindowed(1920, 1080));
+			context.waitTicks(10);
+			screenshotAll(context, "6-large-");
+		}
+	}
+
+	private static void screenshotAll(ClientGameTestContext context, String name) {
+		for (MenuSection section : MenuSection.values()) {
+			context.runOnClient(client -> client.setScreen(section.open(((MenuScreen) client.screen).mod)));
+			context.waitTicks(3);
+			context.takeScreenshot(name + section.ordinal());
+		}
+	}
+
+	private static void click(ClientGameTestContext context, Function<MenuScreen, int[]> place) {
+		double[] point = context.computeOnClient(client -> {
+			int[] position = place.apply((MenuScreen) client.screen);
+			double scale = client.getWindow().getGuiScale();
+			return new double[] {position[0] * scale, position[1] * scale};
+		});
+		context.getInput().setCursorPos(point[0], point[1]);
+		context.getInput().pressMouse(0);
+	}
+
+	private static void check(boolean condition, String what) {
+		if (!condition) {
+			throw new AssertionError(what);
 		}
 	}
 

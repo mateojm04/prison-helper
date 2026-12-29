@@ -5,27 +5,20 @@ import java.util.OptionalDouble;
 
 import org.jspecify.annotations.Nullable;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 import io.github.mateojm04.prisonhelper.core.Numbers;
 import io.github.mateojm04.prisonhelper.core.Session;
 
 /** Measures sessions, lists the saved ones and compares two of them. */
-final class SessionsScreen extends Screen {
-	private static final int WIDTH = 280;
-	private static final int GAP = 4;
-	private static final int STEP = 22;
-	private static final int SMALL = 20;
+final class SessionsScreen extends MenuScreen {
+	private static final int SMALL = 18;
 	private static final int PER_PAGE = 4;
 	private static final int LINE = 11;
-	private static final int[] COLUMNS = {0, 84, 152, 220};
+	/** Where the columns of the comparison start, as a part of the width. */
+	private static final double[] COLUMNS = {0, 0.3, 0.54, 0.78};
 	/** Money is rounded on screen, so smaller changes than this one, in percent, may not be real. */
 	private static final double RELEVANT_CHANGE = 2;
 	private static final int WHITE = 0xFFFFFFFF;
@@ -33,67 +26,55 @@ final class SessionsScreen extends Screen {
 	private static final int GREEN = 0xFF55FF55;
 	private static final int RED = 0xFFFF5555;
 
-	final PrisonHelperClient mod;
 	private final SessionStore sessions;
-	private final @Nullable Screen parent;
-	private Button measure;
+	private MenuButton measure;
 	private int page;
 	/** The session whose delete button was pressed once, or -1. */
 	private int deleting = -1;
 	private int shownSessions;
-	private int left;
-	private int top;
 
-	SessionsScreen(PrisonHelperClient mod, @Nullable Screen parent) {
-		super(Component.translatable("prisonhelper.sessions.title"));
-		this.mod = mod;
+	SessionsScreen(PrisonHelperClient mod) {
+		super(mod, MenuSection.SESSIONS);
 		this.sessions = mod.sessions();
-		this.parent = parent;
 	}
 
 	private int pages() {
 		return Math.max(1, (sessions.size() + PER_PAGE - 1) / PER_PAGE);
 	}
 
+	private int navigationY() {
+		return top + (PER_PAGE + 1) * STEP;
+	}
+
 	@Override
-	protected void init() {
-		left = (width - WIDTH) / 2;
-		top = Math.max(4, (height - 236) / 2);
+	protected void addContent() {
 		shownSessions = sessions.size();
 		page = Math.min(page, pages() - 1);
-		int y = top + 12;
-
-		measure = addRenderableWidget(Button.builder(measureText(), button -> {
-			mod.toggleRecording();
-			button.setMessage(measureText());
-		}).tooltip(Tooltip.create(Component.translatable("prisonhelper.sessions.measure.tooltip"))).bounds(left, y, WIDTH, 20).build());
+		measure = button(measureText(), left, top, contentWidth, mod::toggleRecording);
+		measure.setTooltip(tooltip("prisonhelper.sessions.measure.tooltip"));
 
 		for (int i = page * PER_PAGE; i < Math.min(sessions.size(), (page + 1) * PER_PAGE); i++) {
-			y += STEP;
-			addSession(i, y);
+			addSession(i, top + (1 + i % PER_PAGE) * STEP);
 		}
 
-		y = top + 12 + (PER_PAGE + 1) * STEP;
-		Button previous = addRenderableWidget(Button.builder(Component.literal("<"), button -> turnTo(page - 1)).bounds(left, y, SMALL, 20).build());
-		previous.active = page > 0;
-		Button next = addRenderableWidget(Button.builder(Component.literal(">"), button -> turnTo(page + 1)).bounds(left + 74, y, SMALL, 20).build());
-		next.active = page < pages() - 1;
-		addRenderableWidget(Button.builder(parent == null ? CommonComponents.GUI_DONE : CommonComponents.GUI_BACK, button -> onClose())
-				.bounds(left + WIDTH - 120, y, 120, 20).build());
+		if (pages() > 1) {
+			button(Component.literal("<"), left + contentWidth / 2 - 48, navigationY(), SMALL, () -> turnTo(page - 1)).active = page > 0;
+			button(Component.literal(">"), left + contentWidth / 2 + 30, navigationY(), SMALL, () -> turnTo(page + 1)).active = page < pages() - 1;
+		}
 	}
 
 	private void addSession(int index, int y) {
-		addRenderableWidget(Button.builder(mark("A", index == sessions.before()), button -> {
+		addRenderableWidget(MenuButton.choice(left, y, SMALL, Component.literal("A"), index == sessions.before(), () -> {
 			sessions.setBefore(index);
 			refresh();
-		}).tooltip(Tooltip.create(Component.translatable("prisonhelper.sessions.a.tooltip"))).bounds(left, y, SMALL, 20).build());
-		addRenderableWidget(Button.builder(mark("B", index == sessions.after()), button -> {
+		})).setTooltip(tooltip("prisonhelper.sessions.a.tooltip"));
+		addRenderableWidget(MenuButton.choice(left + SMALL + 2, y, SMALL, Component.literal("B"), index == sessions.after(), () -> {
 			sessions.setAfter(index);
 			refresh();
-		}).tooltip(Tooltip.create(Component.translatable("prisonhelper.sessions.b.tooltip"))).bounds(left + SMALL + 2, y, SMALL, 20).build());
+		})).setTooltip(tooltip("prisonhelper.sessions.b.tooltip"));
 
 		int nameX = left + 2 * (SMALL + 2) + 2;
-		EditBox name = new EditBox(font, nameX, y, left + WIDTH - SMALL - GAP - nameX, 20, Component.translatable("prisonhelper.sessions.name"));
+		EditBox name = new EditBox(font, nameX, y, left + contentWidth - SMALL - GAP - nameX, CONTROL, Component.translatable("prisonhelper.sessions.name"));
 		name.setMaxLength(40);
 		name.setValue(sessions.get(index).name());
 		name.moveCursorToStart(false);
@@ -101,7 +82,7 @@ final class SessionsScreen extends Screen {
 		addRenderableWidget(name);
 
 		boolean confirm = deleting == index;
-		addRenderableWidget(Button.builder(Component.literal(confirm ? "?" : "✘").withStyle(ChatFormatting.RED), button -> {
+		button(Component.literal(confirm ? "?" : "✘"), left + contentWidth - SMALL, y, SMALL, () -> {
 			if (deleting == index) {
 				sessions.remove(index);
 				deleting = -1;
@@ -111,12 +92,7 @@ final class SessionsScreen extends Screen {
 			}
 
 			rebuildWidgets();
-		}).tooltip(Tooltip.create(Component.translatable(confirm ? "prisonhelper.sessions.delete.confirm" : "prisonhelper.sessions.delete.tooltip")))
-				.bounds(left + WIDTH - SMALL, y, SMALL, 20).build());
-	}
-
-	private static Component mark(String letter, boolean selected) {
-		return Component.literal(letter).withStyle(selected ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+		}).red().setTooltip(tooltip(confirm ? "prisonhelper.sessions.delete.confirm" : "prisonhelper.sessions.delete.tooltip"));
 	}
 
 	private void turnTo(int newPage) {
@@ -148,17 +124,16 @@ final class SessionsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		graphics.centeredText(font, title, width / 2, top, WHITE);
-
+	protected void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (sessions.size() == 0) {
-			graphics.centeredText(font, Component.translatable("prisonhelper.sessions.empty"), width / 2, top + 12 + 2 * STEP, GRAY);
+			graphics.centeredText(font, Component.translatable("prisonhelper.sessions.empty"), left + contentWidth / 2, top + 2 * STEP, GRAY);
 		}
 
-		int y = top + 12 + (PER_PAGE + 1) * STEP;
-		graphics.centeredText(font, page + 1 + " / " + pages(), left + 47, y + 6, WHITE);
-		drawComparison(graphics, y + STEP + 3);
+		if (pages() > 1) {
+			graphics.centeredText(font, page + 1 + " / " + pages(), left + contentWidth / 2, navigationY() + 5, WHITE);
+		}
+
+		drawComparison(graphics, navigationY() + STEP + 2);
 	}
 
 	private void drawComparison(GuiGraphicsExtractor graphics, int y) {
@@ -167,7 +142,7 @@ final class SessionsScreen extends Screen {
 
 		if (a == null || b == null) {
 			if (sessions.size() > 0) {
-				graphics.centeredText(font, Component.translatable("prisonhelper.sessions.choose"), width / 2, y + LINE, GRAY);
+				graphics.centeredText(font, Component.translatable("prisonhelper.sessions.choose"), left + contentWidth / 2, y + LINE, GRAY);
 			}
 
 			return;
@@ -208,21 +183,14 @@ final class SessionsScreen extends Screen {
 	}
 
 	private void cell(GuiGraphicsExtractor graphics, int column, int y, Component text, int color) {
-		graphics.text(font, text, left + COLUMNS[column], y, color, true);
-	}
-
-	@Override
-	public void onClose() {
-		minecraft.setScreen(parent);
+		int x = left + (int) (COLUMNS[column] * contentWidth);
+		int space = column == COLUMNS.length - 1 || text.getString().startsWith("*") ? left + contentWidth - x : (int) (COLUMNS[column + 1] * contentWidth) + left - x - 4;
+		MenuButton.fit(graphics, font, text, x, y, space, color, false);
 	}
 
 	@Override
 	public void removed() {
+		super.removed();
 		sessions.save();
-	}
-
-	@Override
-	public boolean isPauseScreen() {
-		return false;
 	}
 }

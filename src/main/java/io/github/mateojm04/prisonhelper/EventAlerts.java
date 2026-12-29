@@ -107,8 +107,12 @@ final class EventAlerts {
 		drawText(graphics);
 	}
 
+	boolean showingText() {
+		return text != null && now() < textUntil;
+	}
+
 	void drawText(GuiGraphicsExtractor graphics) {
-		if (config.alertVisible && text != null && now() < textUntil) {
+		if (config.alertVisible && showingText()) {
 			Panel.alert(Minecraft.getInstance().font, config, text).draw(graphics);
 		}
 	}

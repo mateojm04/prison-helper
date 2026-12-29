@@ -5,44 +5,70 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-/** A screen where the player can drag some of the panels and resize them with the mouse wheel. */
-abstract class DragScreen extends Screen {
+/** A screen without the menu, where the player can drag the panels and the alert text and resize them with the mouse wheel. */
+final class MovePanelsScreen extends Screen {
 	private static final int SCALE_STEP = 5;
+	private static final int DONE_WIDTH = 80;
 	private static final int OUTLINE_COLOR = 0xFFFFC83D;
 
-	protected final PrisonHelperClient mod;
-	protected final Config config;
-	private final PanelKind[] kinds;
+	private final PrisonHelperClient mod;
+	private final Config config;
+	private final Screen parent;
 	/** The panel being dragged, or null. */
-	protected @Nullable PanelKind dragging;
-	protected PanelKind lastResized;
+	private @Nullable PanelKind dragging;
+	private PanelKind lastResized = PanelKind.MAIN;
 	private double grabX;
 	private double grabY;
 
-	DragScreen(PrisonHelperClient mod, Component title, PanelKind... kinds) {
-		super(title);
+	MovePanelsScreen(PrisonHelperClient mod, Screen parent) {
+		super(Component.translatable("prisonhelper.menu.move"));
 		this.mod = mod;
 		this.config = mod.config();
-		this.kinds = kinds;
-		lastResized = kinds[0];
+		this.parent = parent;
+	}
+
+	@Override
+	protected void init() {
+		addRenderableWidget(MenuButton.plain(width / 2 - DONE_WIDTH / 2, height - 24, DONE_WIDTH, CommonComponents.GUI_DONE, this::onClose));
+	}
+
+	/** Leaves the game in plain view, without the usual blur. */
+	@Override
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		Component drag = Component.translatable("prisonhelper.move.drag");
+		Component resize = Component.translatable("prisonhelper.move.resize", lastResized.scalePercent(config));
+		int half = Math.min(width, Math.max(font.width(drag), font.width(resize)) + 12) / 2;
+		graphics.fill(width / 2 - half, height - 54, width / 2 + half, height - 28, 0xC0101217);
+		graphics.centeredText(font, drag, width / 2, height - 50, 0xFFFFFFFF);
+		graphics.centeredText(font, resize, width / 2, height - 39, 0xFFFFFFFF);
+		super.extractRenderState(graphics, mouseX, mouseY, delta);
+		extractPanels(graphics, mouseX, mouseY);
+	}
+
+	@Override
+	public void onClose() {
+		minecraft.setScreen(parent);
 	}
 
 	/** Draws the panels on top of everything else. */
-	protected void extractPanels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	private void extractPanels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		graphics.nextStratum();
 		PanelKind active = dragging != null ? dragging : kindAt(mouseX, mouseY);
 
-		for (PanelKind kind : kinds) {
+		for (PanelKind kind : PanelKind.values()) {
 			if (!kind.visible(config)) {
 				continue;
 			}
 
 			Panel panel = mod.previewPanel(font, kind);
 			Panel.Bounds bounds = panel.bounds(width, height);
-			// A solid backing keeps the panel readable on top of the buttons.
-			graphics.fill(bounds.x(), bounds.y(), bounds.x() + bounds.width(), bounds.y() + bounds.height(), 0xFF202020);
 			panel.draw(graphics);
 
 			if (kind == active) {
@@ -61,7 +87,7 @@ abstract class DragScreen extends Screen {
 	private @Nullable PanelKind kindAt(double x, double y) {
 		PanelKind found = null;
 
-		for (PanelKind kind : kinds) {
+		for (PanelKind kind : PanelKind.values()) {
 			if (kind.visible(config) && bounds(kind).contains(x, y)) {
 				found = kind;
 			}

@@ -17,7 +17,7 @@ public class EventsGameTest implements FabricClientGameTest {
 			context.getInput().pressKey(InputConstants.KEY_K);
 			context.waitTicks(5);
 			context.takeScreenshot("9-settings");
-			context.clickScreenButton("prisonhelper.screen.events");
+			context.clickScreenButton("prisonhelper.menu.events");
 			context.waitTicks(3);
 			context.takeScreenshot("9a-events");
 			PrisonHelperClient mod = context.computeOnClient(client -> ((EventsScreen) client.screen).mod);
@@ -26,8 +26,11 @@ public class EventsGameTest implements FabricClientGameTest {
 			context.clickScreenButton("prisonhelper.events.test");
 			context.waitTicks(2);
 			context.takeScreenshot("9b-test");
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			context.waitTicks(2);
+			context.runOnClient(client -> check(client.screen instanceof EventsScreen, "back in the menu after the test"));
 
-			context.clickScreenButton("prisonhelper.events.move");
+			context.clickScreenButton("prisonhelper.menu.move");
 			context.waitTicks(3);
 			context.takeScreenshot("9c-move");
 			int[] size = context.computeOnClient(client -> new int[] {client.getWindow().getWidth(), client.getWindow().getHeight()});
@@ -47,8 +50,6 @@ public class EventsGameTest implements FabricClientGameTest {
 				config.alertScalePercent = 200;
 			});
 			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-			context.waitTicks(2);
-			context.clickScreenButton("gui.back");
 			context.waitTicks(2);
 			context.clickScreenButton("gui.done");
 			context.waitTicks(2);

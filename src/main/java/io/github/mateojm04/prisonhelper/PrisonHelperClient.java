@@ -95,7 +95,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 			}
 
 			while (settingsKey.consumeClick()) {
-				screenToOpen = () -> new SettingsScreen(this);
+				screenToOpen = () -> new GeneralScreen(this);
 			}
 
 			while (hideEventKey.consumeClick()) {
@@ -136,8 +136,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("panel"), (graphics, deltaTracker) -> {
 			Minecraft client = Minecraft.getInstance();
 
-			if (client.screen instanceof DragScreen || client.screen instanceof StyleScreen || client.screen instanceof SessionsScreen
-					|| client.screen instanceof BestScreen || client.screen instanceof EventsScreen) {
+			if (client.screen instanceof MenuScreen || client.screen instanceof MovePanelsScreen) {
 				return;
 			}
 
@@ -234,15 +233,15 @@ public final class PrisonHelperClient implements ClientModInitializer {
 	private void registerCommands() {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> dispatcher.register(literal(MOD_ID)
 				.executes(context -> {
-					screenToOpen = () -> new SettingsScreen(this);
+					screenToOpen = () -> new GeneralScreen(this);
 					return 1;
 				})
 				.then(literal("sessions").executes(context -> {
-					screenToOpen = () -> new SessionsScreen(this, null);
+					screenToOpen = () -> new SessionsScreen(this);
 					return 1;
 				}))
 				.then(literal("events").executes(context -> {
-					screenToOpen = () -> new EventsScreen(this, null);
+					screenToOpen = () -> new EventsScreen(this);
 					return 1;
 				}))
 				.then(literal("target")

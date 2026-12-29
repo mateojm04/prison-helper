@@ -1,91 +1,49 @@
 package io.github.mateojm04.prisonhelper;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 /** Chooses what the best rate panel shows and forgets the records. */
-final class BestScreen extends Screen {
-	private static final int WIDTH = 170;
-	private static final int PREVIEW_WIDTH = 190;
-	private static final int MARGIN = 6;
-	private static final int STEP = 22;
+final class BestScreen extends MenuScreen {
+	private static final int PREVIEW_FROM = 260;
 
-	private final PrisonHelperClient mod;
-	private final Config config;
-	private final Screen parent;
 	private boolean confirming;
-	private int left;
-	private int top;
+	private int controls;
 
-	BestScreen(PrisonHelperClient mod, Screen parent) {
-		super(Component.translatable("prisonhelper.best.title"));
-		this.mod = mod;
-		this.config = mod.config();
-		this.parent = parent;
+	BestScreen(PrisonHelperClient mod) {
+		super(mod, MenuSection.BEST);
 	}
 
 	@Override
-	protected void init() {
-		left = Math.max(MARGIN, (width - WIDTH - PREVIEW_WIDTH) / 2);
-		top = Math.max(20, (height - (BestRow.values().length + 3) * STEP) / 2);
-		int y = top;
-
-		addRenderableWidget(Button.builder(Component.translatable(config.bestVisible ? "prisonhelper.screen.visible" : "prisonhelper.screen.hidden"), button -> {
-			config.bestVisible = !config.bestVisible;
-			rebuildWidgets();
-		}).bounds(left, y, WIDTH, 20).build());
+	protected void addContent() {
+		controls = contentWidth >= PREVIEW_FROM ? contentWidth / 2 : contentWidth;
+		toggle(Component.translatable("prisonhelper.menu.show_panel"), left, top, controls, () -> config.bestVisible, () -> config.bestVisible = !config.bestVisible)
+				.setTooltip(tooltip("prisonhelper.screen.best.tooltip"));
+		int y = heading("prisonhelper.menu.values", left, top + STEP + 4, controls);
 
 		for (BestRow row : BestRow.values()) {
-			y += STEP;
-			boolean shown = !config.hiddenBest.contains(row);
-			Component text = Component.literal(shown ? "✔ " : "✘ ").append(row.label()).withStyle(shown ? ChatFormatting.GREEN : ChatFormatting.GRAY);
-			addRenderableWidget(Button.builder(text, button -> {
+			toggle(row.label(), left, y, controls, () -> !config.hiddenBest.contains(row), () -> {
 				if (!config.hiddenBest.remove(row)) {
 					config.hiddenBest.add(row);
 				}
-
-				rebuildWidgets();
-			}).bounds(left, y, WIDTH, 20).build());
+			});
+			y += STEP;
 		}
 
-		y += STEP;
-		addRenderableWidget(Button.builder(Component.translatable(confirming ? "prisonhelper.best.clear.confirm" : "prisonhelper.best.clear").withStyle(ChatFormatting.RED), button -> {
+		button(Component.translatable(confirming ? "prisonhelper.best.clear.confirm" : "prisonhelper.best.clear"), left, y + 4, controls, () -> {
 			if (confirming) {
 				mod.clearBest();
 			}
 
 			confirming = !confirming;
 			rebuildWidgets();
-		}).tooltip(Tooltip.create(Component.translatable("prisonhelper.best.clear.tooltip"))).bounds(left, y, WIDTH, 20).build());
-		y += STEP;
-		addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> onClose()).bounds(left, y, WIDTH, 20).build());
+		}).red().setTooltip(tooltip("prisonhelper.best.clear.tooltip"));
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		graphics.centeredText(font, title, left + WIDTH / 2, top - 12, 0xFFFFFFFF);
-		new Panel(font, config, mod.previewData(), PanelKind.BEST).drawCentered(graphics, left + WIDTH + MARGIN, width - MARGIN, height);
-	}
-
-	@Override
-	public void onClose() {
-		minecraft.setScreen(parent);
-	}
-
-	@Override
-	public void removed() {
-		config.save();
-		mod.refreshPanel();
-	}
-
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+	protected void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		if (controls < contentWidth && config.bestVisible) {
+			new Panel(font, config, mod.previewData(), PanelKind.BEST).drawCentered(graphics, left + controls + 8, left + contentWidth, top, bottom);
+		}
 	}
 }
