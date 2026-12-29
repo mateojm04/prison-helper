@@ -54,7 +54,7 @@ public class EventsGameTest implements FabricClientGameTest {
 			context.waitTicks(2);
 
 			check(!events.showing(), "nothing before an event");
-			singleplayer.getServer().runCommand("tellraw @a [{\"text\":\"► \",\"color\":\"green\"},{\"text\":\"Archaeology Event Started\",\"color\":\"green\",\"underlined\":true},{\"text\":\" (ends in 10 minutes)\",\"color\":\"gray\"}]");
+			singleplayer.getServer().runCommand("tellraw @a [{\"text\":\"► \",\"color\":\"green\"},{\"text\":\"Fishing Event Started\",\"color\":\"green\",\"underlined\":true},{\"text\":\" (ends in 10 minutes)\",\"color\":\"gray\"}]");
 			context.waitTicks(10);
 			check(events.showing(), "event started by the chat");
 			context.takeScreenshot("9e-started");
