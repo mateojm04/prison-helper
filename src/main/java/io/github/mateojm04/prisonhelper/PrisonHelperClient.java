@@ -5,11 +5,11 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalDouble;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -21,6 +21,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -30,6 +31,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -45,7 +47,10 @@ import io.github.mateojm04.prisonhelper.core.ScoreboardParser;
 import io.github.mateojm04.prisonhelper.core.Session;
 import io.github.mateojm04.prisonhelper.core.SessionRecorder;
 
-/** Reads the scoreboard once per second, or every tick for the live rates, and shows the results. It never sends anything to the server. */
+/**
+ * Reads the scoreboard once per second, or every tick for the live rates, and the event messages of the chat, and shows the results.
+ * It never sends anything to the server.
+ */
 public final class PrisonHelperClient implements ClientModInitializer {
 	public static final String MOD_ID = "prisonhelper";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -56,6 +61,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 	private static final JsonFile<BestRates> BEST_FILE = new JsonFile<>("prisonhelper-best.json", BestRates.class);
 
 	private final Config config = Config.load();
+	private final EventAlerts events = new EventAlerts(config);
 	private final RateTracker tracker = new RateTracker();
 	private final LiveRates live = new LiveRates();
 	private final BestTracker best = new BestTracker(Objects.requireNonNullElse(BEST_FILE.read(), BestRates.NONE));
@@ -77,6 +83,8 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
 		KeyMapping settingsKey = KeyMappingHelper.registerKeyMapping(
 				new KeyMapping("key.prisonhelper.settings", InputConstants.Type.KEYSYM, InputConstants.KEY_K, category));
+		KeyMapping hideEventKey = KeyMappingHelper.registerKeyMapping(
+				new KeyMapping("key.prisonhelper.hide_event", InputConstants.Type.KEYSYM, InputConstants.KEY_J, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (disconnected) {
@@ -88,6 +96,15 @@ public final class PrisonHelperClient implements ClientModInitializer {
 
 			while (settingsKey.consumeClick()) {
 				screenToOpen = () -> new SettingsScreen(this);
+			}
+
+			while (hideEventKey.consumeClick()) {
+				events.toggleHidden();
+			}
+
+			// The alerts wait until the player is back in the game.
+			if (client.level != null) {
+				events.tick(EventAlerts.now());
 			}
 
 			// A command cannot open a screen directly, because the chat closes right after it.
@@ -104,19 +121,36 @@ public final class PrisonHelperClient implements ClientModInitializer {
 			}
 		});
 
+		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+			if (!overlay) {
+				events.read(message.getString(), EventAlerts.now());
+			}
+		});
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+			ServerData server = client.getCurrentServer();
+			events.joined(server == null ? null : server.ip);
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> disconnected = true);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> saveBest());
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("panel"), (graphics, deltaTracker) -> {
 			Minecraft client = Minecraft.getInstance();
 
-			if (snapshot == null || client.screen instanceof SettingsScreen || client.screen instanceof StyleScreen
-					|| client.screen instanceof SessionsScreen || client.screen instanceof BestScreen) {
+			if (client.screen instanceof DragScreen || client.screen instanceof StyleScreen || client.screen instanceof SessionsScreen
+					|| client.screen instanceof BestScreen || client.screen instanceof EventsScreen) {
+				return;
+			}
+
+			events.draw(graphics);
+
+			if (snapshot == null) {
 				return;
 			}
 
 			if (panels == null) {
-				panels = visiblePanels(client.font, data());
+				Panel.Data data = data();
+				panels = Stream.of(PanelKind.MAIN, PanelKind.BEST).filter(kind -> kind.visible(config))
+						.map(kind -> new Panel(client.font, config, data, kind)).toList();
 			}
 
 			panels.forEach(panel -> panel.draw(graphics));
@@ -204,6 +238,10 @@ public final class PrisonHelperClient implements ClientModInitializer {
 					screenToOpen = () -> new SessionsScreen(this, null);
 					return 1;
 				}))
+				.then(literal("events").executes(context -> {
+					screenToOpen = () -> new EventsScreen(this, null);
+					return 1;
+				}))
 				.then(literal("target")
 						.then(literal("clear").executes(context -> {
 							setTarget(0);
@@ -268,8 +306,17 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		refreshPanel();
 	}
 
-	List<Panel> visiblePanels(Font font, Panel.Data data) {
-		return Arrays.stream(PanelKind.values()).filter(kind -> kind.visible(config)).map(kind -> new Panel(font, config, data, kind)).toList();
+	/** A panel as the settings show it, with made-up values where there are no real ones. */
+	Panel previewPanel(Font font, PanelKind kind) {
+		return switch (kind) {
+			case MAIN, BEST -> new Panel(font, config, previewData(), kind);
+			case EVENT -> events.previewPanel(font);
+			case ALERT -> Panel.alert(font, config, EventAlerts.Text.EXAMPLE);
+		};
+	}
+
+	EventAlerts events() {
+		return events;
 	}
 
 	/** Makes the next frame work out the panels again. */

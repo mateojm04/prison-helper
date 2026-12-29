@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import io.github.mateojm04.prisonhelper.core.BestRates;
+import io.github.mateojm04.prisonhelper.core.EventTracker;
 import io.github.mateojm04.prisonhelper.core.Numbers;
 import io.github.mateojm04.prisonhelper.core.PrisonSnapshot;
 import io.github.mateojm04.prisonhelper.core.RankMath;
@@ -21,9 +22,10 @@ final class Panel {
 	private static final int PADDING = 4;
 	private static final int LINE = 10;
 	private static final int COLUMN_GAP = 10;
+	private static final int URGENT_COLOR = 0xFFFF5555;
 	private static final double RELEVANT_DIFFERENCE = 0.95;
 
-	private record Line(Component label, Component value) {
+	private record Line(Component label, Component value, boolean urgent) {
 	}
 
 	/**
@@ -48,21 +50,23 @@ final class Panel {
 
 	private final Component title;
 	private final List<Line> lines = new ArrayList<>();
-	private final int labelWidth;
-	private final int width;
-	private final int height;
+	private int labelWidth;
+	private int width;
+	private int height;
 	private final Font font;
 	private final Config config;
 	private final PanelKind kind;
 
-	Panel(Font font, Config config, Data data, PanelKind kind) {
+	private Panel(Font font, Config config, PanelKind kind, Component title) {
 		this.font = font;
 		this.config = config;
 		this.kind = kind;
-		String titleKey = kind == PanelKind.MAIN ? "prisonhelper.title" : "prisonhelper.best.title";
-		title = config.font.apply(Component.translatable(data.example ? titleKey + ".example" : titleKey));
-		int labels = 0;
-		int values = 0;
+		this.title = config.font.apply(title);
+	}
+
+	Panel(Font font, Config config, Data data, PanelKind kind) {
+		this(font, config, kind, Component.translatable((kind == PanelKind.MAIN ? "prisonhelper.title" : "prisonhelper.best.title")
+				+ (data.example ? ".example" : "")));
 
 		if (kind == PanelKind.MAIN) {
 			addMainLines(data);
@@ -70,18 +74,47 @@ final class Panel {
 			addBestLines(data);
 		}
 
+		measure();
+	}
+
+	static Panel events(Font font, Config config, List<EventTracker.Event> events, long now) {
+		Panel panel = new Panel(font, config, PanelKind.EVENT, Component.translatable("prisonhelper.events.title"));
+
+		for (EventTracker.Event event : events) {
+			panel.addLine(Component.literal(event.name()), Component.literal(event.clock(now)), event.urgent(now));
+		}
+
+		panel.measure();
+		return panel;
+	}
+
+	/** The text of an alert, in two centered lines without a background. */
+	static Panel alert(Font font, Config config, EventAlerts.Text text) {
+		Panel panel = new Panel(font, config, PanelKind.ALERT, text.name());
+		panel.addLine(text.status(), Component.empty(), text.urgent());
+		panel.width = PADDING * 2 + Math.max(font.width(panel.title), font.width(panel.lines.getFirst().label));
+		panel.height = PADDING * 2 + LINE * 2;
+		return panel;
+	}
+
+	private void measure() {
+		int values = 0;
+
 		for (Line line : lines) {
-			labels = Math.max(labels, font.width(line.label));
+			labelWidth = Math.max(labelWidth, font.width(line.label));
 			values = Math.max(values, font.width(line.value));
 		}
 
-		labelWidth = labels;
-		width = PADDING * 2 + Math.max(font.width(title), lines.isEmpty() ? 0 : labels + COLUMN_GAP + values);
+		width = PADDING * 2 + Math.max(font.width(title), lines.isEmpty() ? 0 : labelWidth + COLUMN_GAP + values);
 		height = PADDING * 2 + LINE * (lines.size() + 1);
 	}
 
 	private void addLine(Component label, Component value) {
-		lines.add(new Line(config.font.apply(label), config.font.apply(value)));
+		addLine(label, value, false);
+	}
+
+	private void addLine(Component label, Component value, boolean urgent) {
+		lines.add(new Line(config.font.apply(label), config.font.apply(value), urgent));
 	}
 
 	private void addMainLines(Data data) {
@@ -104,31 +137,30 @@ final class Panel {
 		}
 	}
 
-	PanelKind kind() {
-		return kind;
-	}
-
 	Bounds bounds(int screenWidth, int screenHeight) {
-		int scaledWidth = Math.round(width * scale());
-		int scaledHeight = Math.round(height * scale());
+		float scale = scale(screenWidth);
+		int scaledWidth = Math.round(width * scale);
+		int scaledHeight = Math.round(height * scale);
 		int x = (int) Math.round(kind.x(config) * Math.max(0, screenWidth - scaledWidth));
 		int y = (int) Math.round(kind.y(config) * Math.max(0, screenHeight - scaledHeight));
 		return new Bounds(x, y, scaledWidth, scaledHeight);
 	}
 
-	private float scale() {
-		return kind.scalePercent(config) / 100f;
+	/** The alert is big, so it shrinks when it would not fit in a small window. */
+	private float scale(int screenWidth) {
+		float chosen = kind.scalePercent(config) / 100f;
+		return kind == PanelKind.ALERT ? Math.min(chosen, screenWidth / (float) width) : chosen;
 	}
 
 	/** Draws the panel at the place the player chose. */
 	void draw(GuiGraphicsExtractor graphics) {
 		Bounds bounds = bounds(graphics.guiWidth(), graphics.guiHeight());
-		draw(graphics, bounds.x, bounds.y, scale());
+		draw(graphics, bounds.x, bounds.y, scale(graphics.guiWidth()));
 	}
 
 	/** Draws the panel in the middle of an area, smaller than usual if it would not fit. */
 	void drawCentered(GuiGraphicsExtractor graphics, int left, int right, int screenHeight) {
-		float fitting = Math.min(scale(), Math.min((right - left) / (float) width, (screenHeight - 8) / (float) height));
+		float fitting = Math.min(scale(graphics.guiWidth()), Math.min((right - left) / (float) width, (screenHeight - 8) / (float) height));
 		draw(graphics, (left + right - width * fitting) / 2, (screenHeight - height * fitting) / 2, fitting);
 	}
 
@@ -136,17 +168,30 @@ final class Panel {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(left, top);
 		graphics.pose().scale(scale);
+
+		if (kind == PanelKind.ALERT) {
+			drawAlert(graphics);
+			graphics.pose().popMatrix();
+			return;
+		}
+
 		graphics.fill(0, 0, width, height, config.backgroundColor);
 		graphics.text(font, title, PADDING, PADDING, config.titleColor, true);
 		int y = PADDING + LINE;
 
 		for (Line line : lines) {
 			graphics.text(font, line.label, PADDING, y, config.labelColor, true);
-			graphics.text(font, line.value, PADDING + labelWidth + COLUMN_GAP, y, config.valueColor, true);
+			graphics.text(font, line.value, PADDING + labelWidth + COLUMN_GAP, y, line.urgent ? URGENT_COLOR : config.valueColor, true);
 			y += LINE;
 		}
 
 		graphics.pose().popMatrix();
+	}
+
+	private void drawAlert(GuiGraphicsExtractor graphics) {
+		Line status = lines.getFirst();
+		graphics.text(font, title, (width - font.width(title)) / 2, PADDING, config.titleColor, true);
+		graphics.text(font, status.label, (width - font.width(status.label)) / 2, PADDING + LINE, status.urgent ? URGENT_COLOR : config.valueColor, true);
 	}
 
 	private Component value(Row row, Data data) {

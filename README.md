@@ -19,6 +19,7 @@ It only reads what is already on your screen. It does not automate anything, cli
 - Live data: your rates of the last few seconds, updated as soon as the scoreboard changes.
 - A separate panel with the best rate you have kept up for five minutes, and how long the target rank would take at that rate.
 - Panels you can move, resize and recolor, with values you can hide and five extra fonts.
+- An event counter: a panel that appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest or Archaeology event, with an alert when it starts and when 2 minutes are left. You choose the sound, the volume and where the text goes.
 - A session comparison: measure five minutes, save the result and compare it with another session.
 - English and Spanish.
 
@@ -29,7 +30,7 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 ### Use
 
-Press **K** to open the settings. Drag a panel to move it, and use the mouse wheel over it to resize it.
+Press **K** to open the settings. Drag a panel to move it, and use the mouse wheel over it to resize it. Press **J** to hide the current event, or to show it again.
 
 | Command | What it does |
 | --- | --- |
@@ -37,6 +38,7 @@ Press **K** to open the settings. Drag a panel to move it, and use the mouse whe
 | `/prisonhelper target <rank>` | Sets the target rank |
 | `/prisonhelper target clear` | Removes the target rank |
 | `/prisonhelper live` | Turns the live data on or off |
+| `/prisonhelper events` | Opens the event settings |
 | `/prisonhelper reset` | Restarts the rates |
 | `/prisonhelper sessions` | Opens the session comparison |
 | `/prisonhelper debug` | Copies the scoreboard text and the values read from it, for bug reports |
@@ -66,6 +68,7 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 - Datos en vivo: tus ritmos de los últimos segundos, que se actualizan en cuanto cambia el scoreboard.
 - Un panel aparte con el mejor ritmo que has mantenido durante cinco minutos y cuánto tardarías en llegar al rango objetivo con ese ritmo.
 - Paneles que puedes mover, cambiar de tamaño y de color, con valores que puedes ocultar y cinco fuentes adicionales.
+- Un contador de eventos: un panel que aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest o Archaeology, con un aviso cuando empieza y cuando quedan 2 minutos. Tú eliges el sonido, el volumen y dónde va el texto.
 - Un comparador de sesiones: mide cinco minutos, guarda el resultado y compáralo con otra sesión.
 - Español e inglés.
 
@@ -76,7 +79,7 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 ### Uso
 
-Pulsa **K** para abrir los ajustes. Arrastra un panel para moverlo y gira la rueda del ratón sobre él para cambiar su tamaño.
+Pulsa **K** para abrir los ajustes. Arrastra un panel para moverlo y gira la rueda del ratón sobre él para cambiar su tamaño. Pulsa **J** para ocultar el evento actual o volver a mostrarlo.
 
 | Comando | Qué hace |
 | --- | --- |
@@ -84,6 +87,7 @@ Pulsa **K** para abrir los ajustes. Arrastra un panel para moverlo y gira la rue
 | `/prisonhelper target <rango>` | Fija el rango objetivo |
 | `/prisonhelper target clear` | Quita el rango objetivo |
 | `/prisonhelper live` | Activa o desactiva los datos en vivo |
+| `/prisonhelper events` | Abre los ajustes de eventos |
 | `/prisonhelper reset` | Reinicia los ritmos |
 | `/prisonhelper sessions` | Abre el comparador de sesiones |
 | `/prisonhelper debug` | Copia el texto del scoreboard y los valores leídos, para informar de errores |

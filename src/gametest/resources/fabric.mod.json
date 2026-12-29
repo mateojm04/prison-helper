@@ -5,6 +5,7 @@
 	"environment": "client",
 	"entrypoints": {
 		"fabric-client-gametest": [
+			"io.github.mateojm04.prisonhelper.EventsGameTest",
 			"io.github.mateojm04.prisonhelper.SessionsGameTest",
 			"io.github.mateojm04.prisonhelper.test.PrisonHelperGameTest"
 		]

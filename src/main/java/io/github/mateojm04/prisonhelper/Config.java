@@ -22,6 +22,19 @@ public final class Config {
 	public double bestX = 0.99;
 	public double bestY = 0.01;
 	public int bestScalePercent = 100;
+	/** The panel with the events in progress. */
+	public boolean eventVisible = true;
+	public double eventX = 0.01;
+	public double eventY = 0.01;
+	public int eventScalePercent = 100;
+	/** The text that announces an event. By default it is in front of the player, just above the crosshair. */
+	public boolean alertVisible = true;
+	public double alertX = 0.5;
+	public double alertY = 0.35;
+	public int alertScalePercent = 200;
+	public AlertSound alertSound = AlertSound.BELL;
+	/** Zero means that there is no sound. */
+	public int alertVolume = 60;
 	/** Shows the rates of the last few seconds in place of the average ones. */
 	public boolean live = false;
 	public int windowMinutes = 5;
@@ -66,6 +79,13 @@ public final class Config {
 		bestX = Math.clamp(bestX, 0, 1);
 		bestY = Math.clamp(bestY, 0, 1);
 		bestScalePercent = Math.clamp(bestScalePercent, MIN_SCALE, MAX_SCALE);
+		eventX = Math.clamp(eventX, 0, 1);
+		eventY = Math.clamp(eventY, 0, 1);
+		eventScalePercent = Math.clamp(eventScalePercent, MIN_SCALE, MAX_SCALE);
+		alertX = Math.clamp(alertX, 0, 1);
+		alertY = Math.clamp(alertY, 0, 1);
+		alertScalePercent = Math.clamp(alertScalePercent, MIN_SCALE, MAX_SCALE);
+		alertVolume = Math.clamp(alertVolume, 0, 100);
 		windowMinutes = Math.clamp(windowMinutes, 1, 60);
 		targetRank = Math.clamp(targetRank, 0, PrisonHelperClient.MAX_RANK);
 		titleColor |= 0xFF000000;
@@ -74,6 +94,10 @@ public final class Config {
 
 		if (font == null) {
 			font = PanelFont.MINECRAFT;
+		}
+
+		if (alertSound == null) {
+			alertSound = AlertSound.BELL;
 		}
 
 		hidden = known(hidden, Row.class);
