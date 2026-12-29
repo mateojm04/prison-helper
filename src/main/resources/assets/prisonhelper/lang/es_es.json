@@ -103,5 +103,9 @@
 	"prisonhelper.sound.pling": "Pling",
 	"prisonhelper.sound.chime": "Campanilla",
 	"prisonhelper.sound.level_up": "Subir de nivel",
-	"prisonhelper.sound.fanfare": "Fanfarria"
+	"prisonhelper.sound.fanfare": "Fanfarria",
+	"prisonhelper.events.choose": "Elegir eventos",
+	"prisonhelper.events.choose.hint": "Los eventos que desactives no se muestran ni avisan.",
+	"prisonhelper.events.next": "Próximo: %s",
+	"prisonhelper.events.reminder": "Para ver el próximo, escribe"
 }

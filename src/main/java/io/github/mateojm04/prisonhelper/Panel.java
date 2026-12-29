@@ -12,7 +12,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import io.github.mateojm04.prisonhelper.core.BestRates;
-import io.github.mateojm04.prisonhelper.core.EventTracker;
 import io.github.mateojm04.prisonhelper.core.Numbers;
 import io.github.mateojm04.prisonhelper.core.PrisonSnapshot;
 import io.github.mateojm04.prisonhelper.core.RankMath;
@@ -77,11 +76,15 @@ final class Panel {
 		measure();
 	}
 
-	static Panel events(Font font, Config config, List<EventTracker.Event> events, long now) {
+	/** A line of the event panel. */
+	record EventLine(Component label, Component value, boolean urgent) {
+	}
+
+	static Panel events(Font font, Config config, List<EventLine> events) {
 		Panel panel = new Panel(font, config, PanelKind.EVENT, Component.translatable("prisonhelper.events.title"));
 
-		for (EventTracker.Event event : events) {
-			panel.addLine(Component.literal(event.name()), Component.literal(event.clock(now)), event.urgent(now));
+		for (EventLine event : events) {
+			panel.addLine(event.label, event.value, event.urgent);
 		}
 
 		panel.measure();

@@ -5,6 +5,8 @@ import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
+import io.github.mateojm04.prisonhelper.core.EventType;
+
 /** User settings, stored in config/prisonhelper.json. */
 public final class Config {
 	private static final JsonFile<Config> FILE = new JsonFile<>("prisonhelper.json", Config.class);
@@ -35,6 +37,7 @@ public final class Config {
 	public AlertSound alertSound = AlertSound.BELL;
 	/** Zero means that there is no sound. */
 	public int alertVolume = 60;
+	public Set<EventType> disabledEvents = EnumSet.noneOf(EventType.class);
 	/** Shows the rates of the last few seconds in place of the average ones. */
 	public boolean live = false;
 	public int windowMinutes = 5;
@@ -100,6 +103,7 @@ public final class Config {
 			alertSound = AlertSound.BELL;
 		}
 
+		disabledEvents = known(disabledEvents, EventType.class);
 		hidden = known(hidden, Row.class);
 		hiddenBest = known(hiddenBest, BestRow.class);
 	}

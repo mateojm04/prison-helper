@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 final class EventsScreen extends Screen {
 	private static final int WIDTH = 170;
 	private static final int STEP = 22;
-	private static final int ROWS = 7;
+	private static final int ROWS = 8;
 
 	final PrisonHelperClient mod;
 	private final Config config;
@@ -33,6 +33,9 @@ final class EventsScreen extends Screen {
 	protected void init() {
 		int left = left();
 		int y = top();
+		addRenderableWidget(Button.builder(Component.translatable("prisonhelper.events.choose"), button -> minecraft.setScreen(new EventChoiceScreen(config, this)))
+				.tooltip(Tooltip.create(Component.translatable("prisonhelper.events.choose.hint"))).bounds(left, y, WIDTH, 20).build());
+		y += STEP;
 		addRenderableWidget(Button.builder(panelText(), button -> {
 			config.eventVisible = !config.eventVisible;
 			button.setMessage(panelText());

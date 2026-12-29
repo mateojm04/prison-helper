@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "io.github.mateojm04.prisonhelper.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["BossHealthOverlayAccessor"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

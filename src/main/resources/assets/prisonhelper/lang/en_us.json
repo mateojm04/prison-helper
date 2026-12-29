@@ -103,5 +103,9 @@
 	"prisonhelper.sound.pling": "Pling",
 	"prisonhelper.sound.chime": "Chime",
 	"prisonhelper.sound.level_up": "Level up",
-	"prisonhelper.sound.fanfare": "Fanfare"
+	"prisonhelper.sound.fanfare": "Fanfare",
+	"prisonhelper.events.choose": "Choose events",
+	"prisonhelper.events.choose.hint": "The events you turn off are not shown or announced.",
+	"prisonhelper.events.next": "Next: %s",
+	"prisonhelper.events.reminder": "To see the next one, type"
 }
