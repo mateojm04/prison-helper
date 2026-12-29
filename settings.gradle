@@ -8,4 +8,19 @@ pluginManagement {
 	}
 }
 
+plugins {
+	id 'dev.kikugie.stonecutter' version '0.10.2'
+}
+
 rootProject.name = 'prison-helper'
+
+// One jar per Minecraft version. The code in src/ is written for the newest one, and stonecutter.gradle adapts it to the rest.
+stonecutter {
+	kotlinController = false
+	centralScript = 'build.gradle'
+
+	create(rootProject) {
+		versions('26.1.2', '1.21.11')
+		vcsVersion = '26.1.2'
+	}
+}

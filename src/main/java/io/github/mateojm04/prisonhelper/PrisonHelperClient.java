@@ -224,7 +224,10 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		sessions.add(session.withName(Component.translatable("prisonhelper.sessions.default_name", Numbers.integer(session.rank()), date).getString()));
 
 		if (client.player != null) {
+			//? if >=26.1 {
 			client.player.sendSystemMessage(Component.translatable("prisonhelper.sessions.saved"));
+			//?} else
+			//client.player.displayClientMessage(Component.translatable("prisonhelper.sessions.saved"), false);
 		}
 	}
 

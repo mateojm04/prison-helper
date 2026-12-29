@@ -1,6 +1,8 @@
-plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-}
+// Minecraft is not obfuscated since 26.1. Older versions need the plugin that remaps the mod.
+def obfuscated = stonecutter.current.parsed < '26.1'
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = "${rootProject.version}+${stonecutter.current.version}"
 
 base {
 	archivesName = 'prison-helper'
@@ -12,8 +14,14 @@ repositories {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	if (obfuscated) {
+		mappings loom.officialMojangMappings()
+	}
+
+	def modDependency = obfuscated ? 'modImplementation' : 'implementation'
+	add(modDependency, "net.fabricmc:fabric-loader:${project.loader_version}")
+	add(modDependency, "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
 
 	testImplementation platform('org.junit:junit-bom:5.13.4')
 	testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -31,16 +39,16 @@ fabricApi {
 }
 
 processResources {
-	def version = project.version
-	inputs.property 'version', version
+	def values = [version: rootProject.version, minecraft: project.minecraft_range, java: project.java_version]
+	inputs.properties values
 
 	filesMatching('fabric.mod.json') {
-		expand 'version': version
+		expand values
 	}
 
 	// Minecraft falls back to English, not to es_es, for the other Spanish variants.
 	['es_ar', 'es_cl', 'es_ec', 'es_mx', 'es_uy', 'es_ve'].each { code ->
-		from('src/main/resources/assets/prisonhelper/lang/es_es.json') {
+		from(rootProject.file('src/main/resources/assets/prisonhelper/lang/es_es.json')) {
 			into 'assets/prisonhelper/lang'
 			rename { "${code}.json" }
 		}
@@ -48,7 +56,7 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = project.java_version as int
 	it.options.encoding = 'UTF-8'
 }
 

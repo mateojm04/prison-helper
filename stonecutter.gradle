@@ -1,0 +1,23 @@
+plugins {
+	id 'dev.kikugie.stonecutter'
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+stonecutter.active '26.1.2'
+
+stonecutter.parameters {
+	// Minecraft 26.1 and its Fabric API renamed these.
+	replacements.string(current.parsed < '26.1') {
+		replace('GuiGraphicsExtractor', 'GuiGraphics')
+		replace('extractRenderState(', 'render(')
+		replace('graphics.text(', 'graphics.drawString(')
+		replace('graphics.centeredText(', 'graphics.drawCenteredString(')
+		replace('graphics.outline(', 'graphics.renderOutline(')
+		replace('command.v2.ClientCommands', 'command.v2.ClientCommandManager')
+		replace('client.keymapping.v1.KeyMappingHelper', 'client.keybinding.v1.KeyBindingHelper')
+		replace('KeyMappingHelper.registerKeyMapping', 'KeyBindingHelper.registerKeyBinding')
+		// Only used by the in-game tests.
+		replace('getClientLevel()', 'getClientWorld()')
+	}
+}

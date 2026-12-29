@@ -25,8 +25,8 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 ### Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 26.1.2.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.1.2 and the Prison Helper `.jar` from [Releases](https://github.com/mateojm04/prison-helper/releases) in your `mods` folder.
+1. Install [Fabric Loader](https://fabricmc.net/use/) for your version of Minecraft.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for that version and the Prison Helper `.jar` from [Releases](https://github.com/mateojm04/prison-helper/releases) that ends in it, such as `+1.21.11.jar`, in your `mods` folder.
 
 ### Use
 
@@ -51,11 +51,13 @@ You need JDK 25.
 ./gradlew build
 ```
 
-The mod is written to `build/libs/`. `./gradlew runClientGameTest` runs the in-game tests.
+There is one `.jar` per Minecraft version, in `versions/<version>/build/libs/`. `./gradlew :1.21.11:runClientGameTest` runs the in-game tests of a version.
+
+The code in `src/` is written for Minecraft 26.1.2. [Stonecutter](https://stonecutter.kikugie.dev/) adapts it to the other versions with the renames in `stonecutter.gradle` and the `//? if` comments. To add a version, list it in `settings.gradle` and give it a `versions/<version>/gradle.properties`.
 
 ## Español
 
-Mod de cliente para Fabric y Minecraft 26.1.2 que lee el scoreboard del modo Prison de Advancius y calcula tus ritmos y los costes de rango.
+Mod de cliente para Fabric y Minecraft 26.1.2 o 1.21.11 que lee el scoreboard del modo Prison de Advancius y calcula tus ritmos y los costes de rango.
 
 Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y no envía comandos al servidor.
 
@@ -74,8 +76,8 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 ### Instalación
 
-1. Instala [Fabric Loader](https://fabricmc.net/use/) para Minecraft 26.1.2.
-2. Pon [Fabric API](https://modrinth.com/mod/fabric-api) para 26.1.2 y el `.jar` de Prison Helper, que está en [Releases](https://github.com/mateojm04/prison-helper/releases), en tu carpeta `mods`.
+1. Instala [Fabric Loader](https://fabricmc.net/use/) para tu versión de Minecraft.
+2. Pon [Fabric API](https://modrinth.com/mod/fabric-api) para esa versión y el `.jar` de Prison Helper que termina en ella, como `+1.21.11.jar`, en tu carpeta `mods`. Los `.jar` están en [Releases](https://github.com/mateojm04/prison-helper/releases).
 
 ### Uso
 
@@ -100,7 +102,9 @@ Necesitas el JDK 25.
 ./gradlew build
 ```
 
-El mod queda en `build/libs/`. `./gradlew runClientGameTest` ejecuta las pruebas dentro del juego.
+Hay un `.jar` por versión de Minecraft, en `versions/<versión>/build/libs/`. `./gradlew :1.21.11:runClientGameTest` ejecuta las pruebas dentro del juego de una versión.
+
+El código de `src/` está escrito para Minecraft 26.1.2. [Stonecutter](https://stonecutter.kikugie.dev/) lo adapta a las demás versiones con los cambios de nombre de `stonecutter.gradle` y los comentarios `//? if`. Para añadir una versión, ponla en `settings.gradle` y crea su `versions/<versión>/gradle.properties`.
 
 ## License / Licencia
 
