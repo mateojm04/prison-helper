@@ -6,7 +6,9 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Chooses how the events are shown and how their alert looks and sounds. */
+import io.github.mateojm04.prisonhelper.core.EventType;
+
+/** Chooses which events are followed, how they are shown and how their alert looks and sounds. */
 final class EventsScreen extends MenuScreen {
 	/** While a test of the alert is on screen, the menu steps aside. */
 	private boolean testing;
@@ -22,7 +24,19 @@ final class EventsScreen extends MenuScreen {
 		toggle(Component.translatable("prisonhelper.menu.event_panel"), left, top, contentWidth, () -> config.eventVisible, () -> config.eventVisible = !config.eventVisible)
 				.setTooltip(Tooltip.create(Component.translatable("prisonhelper.events.panel.tooltip", KeyMapping.createNameSupplier("key.prisonhelper.hide_event").get())));
 
-		int y = heading("prisonhelper.menu.alert", left, top + STEP + 4, contentWidth);
+		int y = heading("prisonhelper.events.choose", left, top + STEP + 2, contentWidth);
+		EventType[] types = EventType.values();
+
+		for (int i = 0; i < types.length; i++) {
+			EventType type = types[i];
+			toggle(Component.literal(type.title()), i % 2 == 0 ? left : right, y + i / 2 * STEP, half, () -> !config.disabledEvents.contains(type), () -> {
+				if (!config.disabledEvents.remove(type)) {
+					config.disabledEvents.add(type);
+				}
+			}).setTooltip(tooltip("prisonhelper.events.choose.hint"));
+		}
+
+		y = heading("prisonhelper.menu.alert", left, y + (types.length + 1) / 2 * STEP + 2, contentWidth);
 		toggle(Component.translatable("prisonhelper.menu.alert_text"), left, y, contentWidth, () -> config.alertVisible, () -> config.alertVisible = !config.alertVisible);
 		y += STEP;
 		button(soundText(), left, y, half, () -> {

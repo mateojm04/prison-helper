@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 
 /** A flat slider of the menu, for a setting that goes from 0 to 1. */
 final class MenuSlider extends AbstractSliderButton {
-	private static final int FILLED = 0xFF6B5A2A;
+	private static final int FILLED = 0xFF4A4330;
 	private static final int HANDLE = 4;
 
 	private final DoubleSupplier getter;
@@ -57,7 +57,9 @@ final class MenuSlider extends AbstractSliderButton {
 		int bottom = getY() + height;
 		graphics.fill(getX(), getY(), getX() + width, bottom, isHovered() ? MenuButton.FILL_HOVERED : MenuButton.FILL);
 		graphics.fill(getX(), getY(), handleX, bottom, FILLED);
-		graphics.fill(handleX, getY(), handleX + HANDLE, bottom, MenuButton.ACCENT);
+		// Along the bottom, so that it never covers the text.
+		graphics.fill(getX(), bottom - 2, handleX, bottom, MenuButton.ACCENT);
+		graphics.fill(handleX, bottom - 5, handleX + HANDLE, bottom, 0xFFFFFFFF);
 		MenuButton.fit(graphics, Minecraft.getInstance().font, getMessage(), getX() + 4, getY() + (height - 8) / 2, width - 8, MenuButton.TEXT, true);
 
 		if (isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard()) {

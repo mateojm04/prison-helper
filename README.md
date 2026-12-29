@@ -19,7 +19,8 @@ It only reads what is already on your screen. It does not automate anything, cli
 - Live data: your rates of the last few seconds, updated as soon as the scoreboard changes.
 - A separate panel with the best rate you have kept up for five minutes, and how long the target rank would take at that rate.
 - Panels you can move, resize and recolor, with values you can hide and five extra fonts.
-- An event counter: a panel that appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, with an alert when it starts and when 2 minutes are left. You choose the sound, the volume and where the text goes.
+- An event counter: a panel that appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, with an alert when it starts and when 2 minutes are left. You can turn each event off. You choose the sound, the volume and where the text goes.
+- The next event: type the server's `/evt` command yourself, and the panel counts down to the next event or shows the time left of the current one.
 - A session comparison: measure five minutes, save the result and compare it with another session.
 - English and Spanish.
 
@@ -30,11 +31,11 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 ### Use
 
-Press **K** to open the settings. Drag a panel to move it, and use the mouse wheel over it to resize it. Press **J** to hide the current event, or to show it again.
+Press **K** to open the menu. The list on the left has a section for each part of the mod. In **Move panels**, drag a panel to move it, and use the mouse wheel over it to resize it. Press **J** to hide the current event, or to show it again.
 
 | Command | What it does |
 | --- | --- |
-| `/prisonhelper` | Opens the settings |
+| `/prisonhelper` | Opens the menu |
 | `/prisonhelper target <rank>` | Sets the target rank |
 | `/prisonhelper target clear` | Removes the target rank |
 | `/prisonhelper live` | Turns the live data on or off |
@@ -70,7 +71,8 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 - Datos en vivo: tus ritmos de los últimos segundos, que se actualizan en cuanto cambia el scoreboard.
 - Un panel aparte con el mejor ritmo que has mantenido durante cinco minutos y cuánto tardarías en llegar al rango objetivo con ese ritmo.
 - Paneles que puedes mover, cambiar de tamaño y de color, con valores que puedes ocultar y cinco fuentes adicionales.
-- Un contador de eventos: un panel que aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, con un aviso cuando empieza y cuando quedan 2 minutos. Tú eliges el sonido, el volumen y dónde va el texto.
+- Un contador de eventos: un panel que aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, con un aviso cuando empieza y cuando quedan 2 minutos. Puedes desactivar cada evento. Tú eliges el sonido, el volumen y dónde va el texto.
+- El próximo evento: escribe tú el comando `/evt` del servidor, y el panel muestra la cuenta atrás hasta el próximo evento o el tiempo que le queda al actual.
 - Un comparador de sesiones: mide cinco minutos, guarda el resultado y compáralo con otra sesión.
 - Español e inglés.
 
@@ -81,11 +83,11 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 ### Uso
 
-Pulsa **K** para abrir los ajustes. Arrastra un panel para moverlo y gira la rueda del ratón sobre él para cambiar su tamaño. Pulsa **J** para ocultar el evento actual o volver a mostrarlo.
+Pulsa **K** para abrir el menú. La lista de la izquierda tiene una sección para cada parte del mod. En **Mover paneles**, arrastra un panel para moverlo y gira la rueda del ratón sobre él para cambiar su tamaño. Pulsa **J** para ocultar el evento actual o volver a mostrarlo.
 
 | Comando | Qué hace |
 | --- | --- |
-| `/prisonhelper` | Abre los ajustes |
+| `/prisonhelper` | Abre el menú |
 | `/prisonhelper target <rango>` | Fija el rango objetivo |
 | `/prisonhelper target clear` | Quita el rango objetivo |
 | `/prisonhelper live` | Activa o desactiva los datos en vivo |

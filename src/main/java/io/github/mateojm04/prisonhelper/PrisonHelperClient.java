@@ -46,9 +46,10 @@ import io.github.mateojm04.prisonhelper.core.RateTracker;
 import io.github.mateojm04.prisonhelper.core.ScoreboardParser;
 import io.github.mateojm04.prisonhelper.core.Session;
 import io.github.mateojm04.prisonhelper.core.SessionRecorder;
+import io.github.mateojm04.prisonhelper.mixin.BossHealthOverlayAccessor;
 
 /**
- * Reads the scoreboard once per second, or every tick for the live rates, and the event messages of the chat, and shows the results.
+ * Reads the scoreboard once per second, or every tick for the live rates, and the events of the chat and the boss bars, and shows the results.
  * It never sends anything to the server.
  */
 public final class PrisonHelperClient implements ClientModInitializer {
@@ -164,6 +165,12 @@ public final class PrisonHelperClient implements ClientModInitializer {
 
 	private void sample(Minecraft client) {
 		snapshot = ScoreboardParser.parse(SidebarReader.read(client));
+
+		if (client.level != null) {
+			events.readBars(((BossHealthOverlayAccessor) client.gui.getBossOverlay()).prisonhelper$bars().values().stream()
+					.map(bar -> bar.getName().getString()).toList(), EventAlerts.now());
+			events.prison(snapshot != null, EventAlerts.now());
+		}
 
 		if (snapshot != null) {
 			long now = System.nanoTime() / 1_000_000;

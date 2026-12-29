@@ -4,19 +4,26 @@ import java.util.regex.Pattern;
 
 import org.jspecify.annotations.Nullable;
 
-/** The events that are followed. The names are matched loosely, because only those of Archaeology and Fishing have been seen in the chat. */
+/** The events that are followed. The names are matched loosely, because the chat has not been seen for all of them. */
 public enum EventType {
-	DUNGEON("dungeon|slay"),
-	ARCHAEOLOGY("archa?eolog"),
-	MINES("\\bmin(e|es|ing)\\b"),
-	FARM("\\bfarm"),
-	FOREST("\\bforest"),
-	FISHING("\\bfish");
+	MINES("Mines", "\\bmin(e|es|ing)\\b"),
+	DUNGEON("Dungeon Slaying", "dungeon|slay"),
+	FARM("Farm", "\\bfarm"),
+	FOREST("Forest", "\\bforest"),
+	FISHING("Fishing", "\\bfish"),
+	ARCHAEOLOGY("Archaeology", "archa?eolog");
 
+	private final String title;
 	private final Pattern pattern;
 
-	EventType(String regex) {
+	EventType(String title, String regex) {
+		this.title = title;
 		pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
+	}
+
+	/** The name on the server, which is the same in every language. */
+	public String title() {
+		return title;
 	}
 
 	static @Nullable EventType of(String name) {

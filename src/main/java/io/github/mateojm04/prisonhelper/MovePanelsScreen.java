@@ -45,7 +45,7 @@ final class MovePanelsScreen extends Screen {
 		Component drag = Component.translatable("prisonhelper.move.drag");
 		Component resize = Component.translatable("prisonhelper.move.resize", lastResized.scalePercent(config));
 		int half = Math.min(width, Math.max(font.width(drag), font.width(resize)) + 12) / 2;
-		graphics.fill(width / 2 - half, height - 54, width / 2 + half, height - 28, 0xC0101217);
+		graphics.fill(width / 2 - half, height - 54, width / 2 + half, height - 28, 0xF0101217);
 		graphics.centeredText(font, drag, width / 2, height - 50, 0xFFFFFFFF);
 		graphics.centeredText(font, resize, width / 2, height - 39, 0xFFFFFFFF);
 		super.extractRenderState(graphics, mouseX, mouseY, delta);

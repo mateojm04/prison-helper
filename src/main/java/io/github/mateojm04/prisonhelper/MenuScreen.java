@@ -103,7 +103,7 @@ abstract class MenuScreen extends Screen {
 		return addRenderableWidget(MenuButton.plain(x, y, space, label, action));
 	}
 
-	/** Adds a button for each option, side by side, and returns nothing because they are rebuilt when the choice changes. */
+	/** Adds one of several options. The controls are built again when the choice changes. */
 	protected void choice(Component label, int x, int y, int space, boolean selected, Runnable action) {
 		addRenderableWidget(MenuButton.choice(x, y, space, label, selected, () -> {
 			action.run();

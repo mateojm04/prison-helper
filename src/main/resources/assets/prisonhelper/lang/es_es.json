@@ -103,5 +103,9 @@
 	"prisonhelper.menu.color": "Color",
 	"prisonhelper.menu.font": "Fuente",
 	"prisonhelper.move.drag": "Arrastra un panel o el texto del aviso para moverlo.",
-	"prisonhelper.move.resize": "Gira la rueda del ratón encima para cambiar su tamaño (%s%%)."
+	"prisonhelper.move.resize": "Gira la rueda del ratón encima para cambiar su tamaño (%s%%).",
+	"prisonhelper.events.choose": "Elegir eventos",
+	"prisonhelper.events.choose.hint": "Los eventos que desactives no se muestran ni avisan.",
+	"prisonhelper.events.next": "Próximo: %s",
+	"prisonhelper.events.reminder": "Para ver el próximo, escribe"
 }

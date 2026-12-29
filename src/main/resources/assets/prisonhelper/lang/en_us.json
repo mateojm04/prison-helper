@@ -103,5 +103,9 @@
 	"prisonhelper.menu.color": "Color",
 	"prisonhelper.menu.font": "Font",
 	"prisonhelper.move.drag": "Drag a panel or the alert text to move it.",
-	"prisonhelper.move.resize": "Use the mouse wheel over it to resize it (%s%%)."
+	"prisonhelper.move.resize": "Use the mouse wheel over it to resize it (%s%%).",
+	"prisonhelper.events.choose": "Choose events",
+	"prisonhelper.events.choose.hint": "The events you turn off are not shown or announced.",
+	"prisonhelper.events.next": "Next: %s",
+	"prisonhelper.events.reminder": "To see the next one, type"
 }
