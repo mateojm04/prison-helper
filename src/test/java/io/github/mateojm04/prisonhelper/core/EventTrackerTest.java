@@ -30,7 +30,7 @@ class EventTrackerTest {
 	}
 
 	@Test
-	void knowsTheFiveEvents() {
+	void knowsTheEvents() {
 		assertEquals(EventType.MINES, type("Mines"));
 		assertEquals(EventType.MINES, type("Mining"));
 		assertEquals(EventType.DUNGEON, type("Dungeon Slaying"));
@@ -38,8 +38,9 @@ class EventTrackerTest {
 		assertEquals(EventType.FARM, type("Farming"));
 		assertEquals(EventType.FOREST, type("Forest"));
 		assertEquals(EventType.ARCHAEOLOGY, type("Archeology"));
-		assertNull(EventType.of("Fishing"));
-		assertNull(tracker.read("► Fishing Event Started (ends in 10 minutes)", 0));
+		assertEquals(EventType.FISHING, type("Fishing"));
+		assertNull(EventType.of("Boss"));
+		assertNull(tracker.read("► Boss Event Started (ends in 10 minutes)", 0));
 	}
 
 	private EventType type(String name) {

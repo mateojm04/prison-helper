@@ -4,13 +4,14 @@ import java.util.regex.Pattern;
 
 import org.jspecify.annotations.Nullable;
 
-/** The events that are followed. The names are matched loosely, because only the one of Archaeology has been seen in the chat. */
+/** The events that are followed. The names are matched loosely, because only those of Archaeology and Fishing have been seen in the chat. */
 public enum EventType {
 	DUNGEON("dungeon|slay"),
 	ARCHAEOLOGY("archa?eolog"),
 	MINES("\\bmin(e|es|ing)\\b"),
 	FARM("\\bfarm"),
-	FOREST("\\bforest");
+	FOREST("\\bforest"),
+	FISHING("\\bfish");
 
 	private final Pattern pattern;
 
