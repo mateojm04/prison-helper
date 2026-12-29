@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 
+import io.github.mateojm04.prisonhelper.core.EventType;
+
 /** Starts events with chat messages from the server, and moves and hides what they show. */
 @SuppressWarnings("UnstableApiUsage")
 public class EventsGameTest implements FabricClientGameTest {
@@ -95,6 +97,14 @@ public class EventsGameTest implements FabricClientGameTest {
 		server.runCommand("tellraw @a \"► Mines Event Active (ends in 9 minutes and 53 seconds)\"");
 		context.waitTicks(10);
 		context.takeScreenshot("9k-active");
+		// Every event, each with its icon.
+		context.runOnClient(client -> {
+			for (EventType type : EventType.values()) {
+				events.read("► " + type.title() + " Event Started (ends in 10 minutes)", EventAlerts.now() - 6_000);
+			}
+		});
+		context.waitTicks(3);
+		context.takeScreenshot("9k2-icons");
 		context.runOnClient(client -> {
 			events.joined(null);
 			check(!events.showing(), "nothing after changing server");

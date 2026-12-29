@@ -26,7 +26,7 @@ public enum EventType {
 		return title;
 	}
 
-	static @Nullable EventType of(String name) {
+	public static @Nullable EventType of(String name) {
 		for (EventType type : values()) {
 			if (type.pattern.matcher(name).find()) {
 				return type;

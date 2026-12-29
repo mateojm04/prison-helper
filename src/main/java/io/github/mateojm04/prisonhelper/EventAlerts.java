@@ -9,6 +9,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 import io.github.mateojm04.prisonhelper.core.EventTracker;
 import io.github.mateojm04.prisonhelper.core.EventType;
@@ -115,16 +117,28 @@ final class EventAlerts {
 		}
 
 		if (next != null) {
-			lines.add(new Panel.EventLine(Component.translatable("prisonhelper.events.next", next.name()), Component.literal(next.clock(now)), false));
+			lines.add(new Panel.EventLine(icon(EventType.of(next.name())), Component.translatable("prisonhelper.events.next", next.name()), Component.literal(next.clock(now)), false));
 		} else if (tracker.active().isEmpty() && now < remindUntil) {
-			lines.add(new Panel.EventLine(Component.translatable("prisonhelper.events.reminder"), Component.literal("/evt"), false));
+			lines.add(new Panel.EventLine(null, Component.translatable("prisonhelper.events.reminder"), Component.literal("/evt"), false));
 		}
 
 		return lines;
 	}
 
 	private static Panel.EventLine line(EventTracker.Event event, long now) {
-		return new Panel.EventLine(Component.literal(event.name()), Component.literal(event.clock(now)), event.urgent(now));
+		return new Panel.EventLine(icon(event.type()), Component.literal(event.name()), Component.literal(event.clock(now)), event.urgent(now));
+	}
+
+	private static @Nullable Item icon(@Nullable EventType type) {
+		return switch (type) {
+			case null -> null;
+			case MINES -> Items.DIAMOND_ORE;
+			case DUNGEON -> Items.DIAMOND_SWORD;
+			case FARM -> Items.CARROT;
+			case FOREST -> Items.GOLDEN_AXE;
+			case FISHING -> Items.FISHING_ROD;
+			case ARCHAEOLOGY -> Items.DIAMOND_SHOVEL;
+		};
 	}
 
 	/** The events go on after reconnecting to the same server, but not in another one. */

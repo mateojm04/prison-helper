@@ -10,6 +10,8 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import io.github.mateojm04.prisonhelper.core.BestRates;
 import io.github.mateojm04.prisonhelper.core.Numbers;
@@ -21,10 +23,14 @@ final class Panel {
 	private static final int PADDING = 4;
 	private static final int LINE = 10;
 	private static final int COLUMN_GAP = 10;
+	/** Items are 16 pixels wide in the game. */
+	private static final float ICON_SCALE = 0.75f;
+	private static final int ICON = 12;
+	private static final int ICON_GAP = 3;
 	private static final int URGENT_COLOR = 0xFFFF5555;
 	private static final double RELEVANT_DIFFERENCE = 0.95;
 
-	private record Line(Component label, Component value, boolean urgent) {
+	private record Line(@Nullable Item icon, Component label, Component value, boolean urgent) {
 	}
 
 	/**
@@ -50,6 +56,9 @@ final class Panel {
 	private final Component title;
 	private final List<Line> lines = new ArrayList<>();
 	private int labelWidth;
+	/** Space for the icons at the left of the labels, or zero when no line has one. */
+	private int iconWidth;
+	private int lineHeight = LINE;
 	private int width;
 	private int height;
 	private final Font font;
@@ -76,15 +85,15 @@ final class Panel {
 		measure();
 	}
 
-	/** A line of the event panel. */
-	record EventLine(Component label, Component value, boolean urgent) {
+	/** A line of the event panel. The icon is null when the event is not a known one. */
+	record EventLine(@Nullable Item icon, Component label, Component value, boolean urgent) {
 	}
 
 	static Panel events(Font font, Config config, List<EventLine> events) {
 		Panel panel = new Panel(font, config, PanelKind.EVENT, Component.translatable("prisonhelper.events.title"));
 
 		for (EventLine event : events) {
-			panel.addLine(event.label, event.value, event.urgent);
+			panel.addLine(event.icon, event.label, event.value, event.urgent);
 		}
 
 		panel.measure();
@@ -94,7 +103,7 @@ final class Panel {
 	/** The text of an alert, in two centered lines without a background. */
 	static Panel alert(Font font, Config config, EventAlerts.Text text) {
 		Panel panel = new Panel(font, config, PanelKind.ALERT, text.name());
-		panel.addLine(text.status(), Component.empty(), text.urgent());
+		panel.addLine(null, text.status(), Component.empty(), text.urgent());
 		panel.width = PADDING * 2 + Math.max(font.width(panel.title), font.width(panel.lines.getFirst().label));
 		panel.height = PADDING * 2 + LINE * 2;
 		return panel;
@@ -106,18 +115,23 @@ final class Panel {
 		for (Line line : lines) {
 			labelWidth = Math.max(labelWidth, font.width(line.label));
 			values = Math.max(values, font.width(line.value));
+
+			if (line.icon != null) {
+				iconWidth = ICON + ICON_GAP;
+				lineHeight = ICON + 1;
+			}
 		}
 
-		width = PADDING * 2 + Math.max(font.width(title), lines.isEmpty() ? 0 : labelWidth + COLUMN_GAP + values);
-		height = PADDING * 2 + LINE * (lines.size() + 1);
+		width = PADDING * 2 + Math.max(font.width(title), lines.isEmpty() ? 0 : iconWidth + labelWidth + COLUMN_GAP + values);
+		height = PADDING * 2 + LINE + lineHeight * lines.size();
 	}
 
 	private void addLine(Component label, Component value) {
-		addLine(label, value, false);
+		addLine(null, label, value, false);
 	}
 
-	private void addLine(Component label, Component value, boolean urgent) {
-		lines.add(new Line(config.font.apply(label), config.font.apply(value), urgent));
+	private void addLine(@Nullable Item icon, Component label, Component value, boolean urgent) {
+		lines.add(new Line(icon, config.font.apply(label), config.font.apply(value), urgent));
 	}
 
 	private void addMainLines(Data data) {
@@ -183,11 +197,25 @@ final class Panel {
 		int y = PADDING + LINE;
 
 		for (Line line : lines) {
-			graphics.text(font, line.label, PADDING, y, config.labelColor, true);
-			graphics.text(font, line.value, PADDING + labelWidth + COLUMN_GAP, y, line.urgent ? URGENT_COLOR : config.valueColor, true);
-			y += LINE;
+			int textY = y + (lineHeight - LINE) / 2 + (iconWidth == 0 ? 0 : 1);
+
+			if (line.icon != null) {
+				drawIcon(graphics, line.icon, y);
+			}
+
+			graphics.text(font, line.label, PADDING + iconWidth, textY, config.labelColor, true);
+			graphics.text(font, line.value, PADDING + iconWidth + labelWidth + COLUMN_GAP, textY, line.urgent ? URGENT_COLOR : config.valueColor, true);
+			y += lineHeight;
 		}
 
+		graphics.pose().popMatrix();
+	}
+
+	private static void drawIcon(GuiGraphicsExtractor graphics, Item icon, int y) {
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(PADDING, y);
+		graphics.pose().scale(ICON_SCALE);
+		graphics.item(new ItemStack(icon), 0, 0);
 		graphics.pose().popMatrix();
 	}
 
