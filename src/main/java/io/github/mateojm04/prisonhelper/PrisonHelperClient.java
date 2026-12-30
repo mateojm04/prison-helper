@@ -105,8 +105,6 @@ public final class PrisonHelperClient implements ClientModInitializer {
 				return;
 			}
 
-			events.draw(graphics);
-
 			if (panels == null) {
 				PanelData data = rates.data();
 				panels = data == null ? List.of() : Stream.of(PanelKind.MAIN, PanelKind.BEST).filter(kind -> kind.visible(config))
@@ -114,6 +112,8 @@ public final class PrisonHelperClient implements ClientModInitializer {
 			}
 
 			panels.forEach(panel -> panel.draw(graphics));
+			// After the panels, so that none of them covers the text of an alert.
+			events.draw(graphics);
 		});
 
 		PrisonHelperCommand.register(this);

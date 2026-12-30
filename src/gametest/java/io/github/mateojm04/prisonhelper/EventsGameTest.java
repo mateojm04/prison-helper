@@ -120,6 +120,7 @@ public class EventsGameTest implements FabricClientGameTest {
 		context.takeScreenshot("9k3-after-event");
 		// The alert before the next event goes off once, at the time chosen in the settings.
 		context.runOnClient(client -> {
+			events.joined(null);
 			events.read("[!] No event is running right now. Next: Mines in 13 minutes at /mine.", PrisonHelperClient.now() - 10 * 60_000);
 			check(!events.showingText(), "too early for the next event");
 			mod.config().nextAlertMinutes = 5;
@@ -138,7 +139,12 @@ public class EventsGameTest implements FabricClientGameTest {
 		context.waitTicks(25);
 		check(events.showingText(), "enough money for the target");
 		context.takeScreenshot("9k5-rank");
-		context.runOnClient(client -> mod.config().targetRank = 0);
+		context.runOnClient(client -> {
+			mod.config().targetRank = 0;
+			events.joined(null);
+		});
+		context.waitTicks(25);
+		check(events.showing(), "reminder in Prison");
 		server.runCommand("scoreboard objectives remove prison");
 		context.waitTicks(25);
 		check(!events.showing(), "no reminder outside Prison");
