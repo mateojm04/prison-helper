@@ -13,6 +13,7 @@ public final class Config {
 
 	static final int MIN_SCALE = 50;
 	static final int MAX_SCALE = 300;
+	static final int MAX_NEXT_ALERT = 15;
 
 	public boolean visible = true;
 	/** Position as a fraction of the free space, so the panel stays on screen at any window size. */
@@ -37,6 +38,12 @@ public final class Config {
 	public AlertSound alertSound = AlertSound.BELL;
 	/** Zero means that there is no sound. */
 	public int alertVolume = 60;
+	/** How long before the next event the alert goes off. Zero means never. */
+	public int nextAlertMinutes = 2;
+	/** The alert for when the money is enough for the target rank. */
+	public boolean rankAlert = true;
+	public AlertSound rankSound = AlertSound.LEVEL_UP;
+	public int rankVolume = 60;
 	public Set<EventType> disabledEvents = EnumSet.noneOf(EventType.class);
 	/** Shows the rates of the last few seconds in place of the average ones. */
 	public boolean live = false;
@@ -89,6 +96,8 @@ public final class Config {
 		alertY = Math.clamp(alertY, 0, 1);
 		alertScalePercent = Math.clamp(alertScalePercent, MIN_SCALE, MAX_SCALE);
 		alertVolume = Math.clamp(alertVolume, 0, 100);
+		nextAlertMinutes = Math.clamp(nextAlertMinutes, 0, MAX_NEXT_ALERT);
+		rankVolume = Math.clamp(rankVolume, 0, 100);
 		windowMinutes = Math.clamp(windowMinutes, 1, 60);
 		targetRank = Math.clamp(targetRank, 0, PrisonHelperClient.MAX_RANK);
 		titleColor |= 0xFF000000;
@@ -101,6 +110,10 @@ public final class Config {
 
 		if (alertSound == null) {
 			alertSound = AlertSound.BELL;
+		}
+
+		if (rankSound == null) {
+			rankSound = AlertSound.LEVEL_UP;
 		}
 
 		disabledEvents = known(disabledEvents, EventType.class);

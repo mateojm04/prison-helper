@@ -107,5 +107,13 @@
 	"prisonhelper.events.choose": "Choose events",
 	"prisonhelper.events.choose.hint": "The events you turn off are not shown or announced.",
 	"prisonhelper.events.next": "Next: %s",
-	"prisonhelper.events.reminder": "To see the next one, type"
+	"prisonhelper.events.reminder": "To see the next one, type",
+	"prisonhelper.alert.next": "Starts in %s",
+	"prisonhelper.alert.rank": "Rank %s",
+	"prisonhelper.alert.rank_ready": "You have the money!",
+	"prisonhelper.events.before": "Alert before the next event: %s min",
+	"prisonhelper.events.before.off": "Alert before the next event: off",
+	"prisonhelper.events.before.tooltip": "It needs the answer to /evt, so type it once after each event.",
+	"prisonhelper.menu.rank_alert": "Alert when I have the money",
+	"prisonhelper.menu.rank_alert.tooltip": "A sound and a text when your money is enough for the target rank."
 }

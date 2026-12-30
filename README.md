@@ -15,12 +15,12 @@ It only reads what is already on your screen. It does not automate anything, cli
 ### Features
 
 - Money, Tokens and Gems per minute and per hour.
-- The rank you can reach now, the money needed for a target rank, and the time left.
+- The rank you can reach now, the money needed for a target rank, and the time left, with an alert when you have the money.
 - Live data: your rates of the last few seconds, updated as soon as the scoreboard changes.
 - A separate panel with the best rate you have kept up for five minutes, and how long the target rank would take at that rate.
 - Panels you can move, resize and recolor, with values you can hide and five extra fonts.
-- An event counter: a panel that appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, with an alert when it starts and when 2 minutes are left. You can turn each event off. You choose the sound, the volume and where the text goes.
-- The next event: type the server's `/evt` command yourself, and the panel counts down to the next event or shows the time left of the current one.
+- An event counter: a panel that appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, with an alert when it starts and when 2 minutes are left. When it ends, the panel reminds you to type `/evt`. You can turn each event off. You choose the sound, the volume and where the text goes.
+- The next event: type the server's `/evt` command yourself, and the panel counts down to the next event or shows the time left of the current one. An alert goes off before it starts, 2 minutes by default.
 - A session comparison: measure five minutes, save the result and compare it with another session.
 - English and Spanish.
 
@@ -67,12 +67,12 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 ### Funciones
 
 - Money, Tokens y Gems por minuto y por hora.
-- El rango que puedes alcanzar ahora, el dinero que falta para un rango objetivo y el tiempo restante.
+- El rango que puedes alcanzar ahora, el dinero que falta para un rango objetivo y el tiempo restante, con un aviso cuando ya tienes el dinero.
 - Datos en vivo: tus ritmos de los últimos segundos, que se actualizan en cuanto cambia el scoreboard.
 - Un panel aparte con el mejor ritmo que has mantenido durante cinco minutos y cuánto tardarías en llegar al rango objetivo con ese ritmo.
 - Paneles que puedes mover, cambiar de tamaño y de color, con valores que puedes ocultar y cinco fuentes adicionales.
-- Un contador de eventos: un panel que aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, con un aviso cuando empieza y cuando quedan 2 minutos. Puedes desactivar cada evento. Tú eliges el sonido, el volumen y dónde va el texto.
-- El próximo evento: escribe tú el comando `/evt` del servidor, y el panel muestra la cuenta atrás hasta el próximo evento o el tiempo que le queda al actual.
+- Un contador de eventos: un panel que aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, con un aviso cuando empieza y cuando quedan 2 minutos. Al terminar, el panel te recuerda que escribas `/evt`. Puedes desactivar cada evento. Tú eliges el sonido, el volumen y dónde va el texto.
+- El próximo evento: escribe tú el comando `/evt` del servidor, y el panel muestra la cuenta atrás hasta el próximo evento o el tiempo que le queda al actual. Un aviso suena antes de que empiece, por defecto 2 minutos.
 - Un comparador de sesiones: mide cinco minutos, guarda el resultado y compáralo con otra sesión.
 - Español e inglés.
 

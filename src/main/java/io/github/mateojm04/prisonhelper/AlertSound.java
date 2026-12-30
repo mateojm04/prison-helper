@@ -26,6 +26,10 @@ public enum AlertSound {
 		return Component.translatable("prisonhelper.sound." + name().toLowerCase(Locale.ROOT));
 	}
 
+	AlertSound next() {
+		return values()[(ordinal() + 1) % values().length];
+	}
+
 	void play(int volumePercent) {
 		if (volumePercent > 0) {
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1, volumePercent / 100f));

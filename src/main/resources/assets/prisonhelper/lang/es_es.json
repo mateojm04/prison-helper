@@ -107,5 +107,13 @@
 	"prisonhelper.events.choose": "Elegir eventos",
 	"prisonhelper.events.choose.hint": "Los eventos que desactives no se muestran ni avisan.",
 	"prisonhelper.events.next": "Próximo: %s",
-	"prisonhelper.events.reminder": "Para ver el próximo, escribe"
+	"prisonhelper.events.reminder": "Para ver el próximo, escribe",
+	"prisonhelper.alert.next": "Empieza en %s",
+	"prisonhelper.alert.rank": "Rango %s",
+	"prisonhelper.alert.rank_ready": "¡Ya tienes el dinero!",
+	"prisonhelper.events.before": "Avisar antes del próximo: %s min",
+	"prisonhelper.events.before.off": "Avisar antes del próximo: no",
+	"prisonhelper.events.before.tooltip": "Necesita la respuesta de /evt, así que escríbelo una vez después de cada evento.",
+	"prisonhelper.menu.rank_alert": "Avisar al tener el dinero",
+	"prisonhelper.menu.rank_alert.tooltip": "Un sonido y un texto cuando tu dinero alcanza para el rango objetivo."
 }

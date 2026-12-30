@@ -83,11 +83,11 @@ public class EventsGameTest implements FabricClientGameTest {
 	/** What /evt answers, the boss bar and the choice of events. */
 	private static void evt(ClientGameTestContext context, TestServerContext server, PrisonHelperClient mod) {
 		EventAlerts events = mod.events();
-		context.runOnClient(client -> {
-			events.joined(null);
-			events.prison(true, EventAlerts.now());
-		});
-		// The real check of the scoreboard, once per second, says that this is not Prison, but the reminder stays.
+		context.runOnClient(client -> events.joined(null));
+		server.runCommand("scoreboard objectives add prison dummy \"PRISON\"");
+		server.runCommand("scoreboard objectives setdisplay sidebar prison");
+		server.runCommand("scoreboard players set rank prison 1");
+		server.runCommand("scoreboard players display name rank prison \"Prison Rank: 10,250 (4.5%)\"");
 		context.waitTicks(25);
 		context.takeScreenshot("9i-reminder");
 		check(events.showing(), "reminder");
@@ -109,6 +109,40 @@ public class EventsGameTest implements FabricClientGameTest {
 			events.joined(null);
 			check(!events.showing(), "nothing after changing server");
 		});
+		// In Prison, the reminder comes back when an event ends, even if its counter was hidden.
+		context.runOnClient(client -> {
+			events.read(FARM, EventAlerts.now() - 10 * 60_000 + 500);
+			events.toggleHidden();
+			check(!events.showing(), "hidden before it ends");
+		});
+		context.waitTicks(25);
+		check(events.showing(), "reminder after an event");
+		context.takeScreenshot("9k3-after-event");
+		// The alert before the next event goes off once, at the time chosen in the settings.
+		context.runOnClient(client -> {
+			events.read("[!] No event is running right now. Next: Mines in 13 minutes at /mine.", EventAlerts.now() - 10 * 60_000);
+			check(!events.showingText(), "too early for the next event");
+			mod.config().nextAlertMinutes = 5;
+		});
+		context.waitTicks(3);
+		check(events.showingText(), "alert before the next event");
+		context.takeScreenshot("9k4-next-soon");
+		context.runOnClient(client -> mod.config().nextAlertMinutes = 2);
+		// From rank 10,250 to 10,300 it takes about 15T.
+		server.runCommand("scoreboard players set money prison 0");
+		server.runCommand("scoreboard players display name money prison \"Money: 5T / 302B\"");
+		context.runOnClient(client -> mod.config().targetRank = 10_300);
+		context.waitTicks(130);
+		check(!events.showingText(), "not enough money yet");
+		server.runCommand("scoreboard players display name money prison \"Money: 16T / 302B\"");
+		context.waitTicks(25);
+		check(events.showingText(), "enough money for the target");
+		context.takeScreenshot("9k5-rank");
+		context.runOnClient(client -> mod.config().targetRank = 0);
+		server.runCommand("scoreboard objectives remove prison");
+		context.waitTicks(25);
+		check(!events.showing(), "no reminder outside Prison");
+		context.runOnClient(client -> events.joined(null));
 		server.runCommand("bossbar add prisonhelper:test \"Fishing Event in /fish: 7m 5s left (0 participants)\"");
 		server.runCommand("bossbar set prisonhelper:test players @a");
 		context.waitTicks(50);

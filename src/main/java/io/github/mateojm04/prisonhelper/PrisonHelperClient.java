@@ -46,6 +46,7 @@ import io.github.mateojm04.prisonhelper.core.RateTracker;
 import io.github.mateojm04.prisonhelper.core.ScoreboardParser;
 import io.github.mateojm04.prisonhelper.core.Session;
 import io.github.mateojm04.prisonhelper.core.SessionRecorder;
+import io.github.mateojm04.prisonhelper.core.TargetWatch;
 import io.github.mateojm04.prisonhelper.mixin.BossHealthOverlayAccessor;
 
 /**
@@ -63,6 +64,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 
 	private final Config config = Config.load();
 	private final EventAlerts events = new EventAlerts(config);
+	private final TargetWatch targetWatch = new TargetWatch();
 	private final RateTracker tracker = new RateTracker();
 	private final LiveRates live = new LiveRates();
 	private final BestTracker best = new BestTracker(Objects.requireNonNullElse(BEST_FILE.read(), BestRates.NONE));
@@ -176,6 +178,11 @@ public final class PrisonHelperClient implements ClientModInitializer {
 			long now = System.nanoTime() / 1_000_000;
 			tracker.sample(now, snapshot, factor(snapshot), config.windowMinutes * 60_000L);
 			record(client, now, snapshot);
+
+			if (snapshot.money() != null && targetWatch.sample(snapshot.rank(), snapshot.money().value(), config.targetRank, factor(snapshot))
+					&& config.rankAlert) {
+				events.rankReady(config.targetRank);
+			}
 
 			if (config.live) {
 				live.sample(now, snapshot, factor(snapshot));
