@@ -1,7 +1,5 @@
 package io.github.mateojm04.prisonhelper;
 
-import java.util.Locale;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -23,7 +21,7 @@ public enum AlertSound {
 	}
 
 	Component label() {
-		return Component.translatable("prisonhelper.sound." + name().toLowerCase(Locale.ROOT));
+		return Labels.of("sound", this);
 	}
 
 	AlertSound next() {

@@ -37,7 +37,8 @@ public final class PrisonHelperClient implements ClientModInitializer {
 	private static final int SAMPLE_TICKS = 20;
 
 	private final Config config = Config.load();
-	private final EventAlerts events = new EventAlerts(config);
+	private final AlertText alertText = new AlertText(config);
+	private final EventAlerts events = new EventAlerts(config, alertText);
 	private final Rates rates = new Rates(config, this::refreshPanel);
 	private int ticks;
 	/** Set from the network thread and handled in the next tick, because the game drops queued tasks when leaving a world. */
@@ -114,6 +115,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 			panels.forEach(panel -> panel.draw(graphics));
 			// After the panels, so that none of them covers the text of an alert.
 			events.draw(graphics);
+			alertText.draw(graphics);
 		});
 
 		PrisonHelperCommand.register(this);
@@ -139,7 +141,8 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		}
 
 		if (rates.targetReached() && config.rankAlert) {
-			events.rankReady(config.targetRank);
+			alertText.show(AlertText.Message.rank(config.targetRank));
+			config.rankSound.play(config.rankVolume);
 		}
 	}
 
@@ -158,7 +161,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		return switch (kind) {
 			case MAIN, BEST -> Panel.rates(font, config, Objects.requireNonNullElse(rates.data(), PanelData.EXAMPLE), kind);
 			case EVENT -> events.previewPanel(font);
-			case ALERT -> Panel.alert(font, config, EventAlerts.Text.EXAMPLE);
+			case ALERT -> alertText.example(font);
 		};
 	}
 
@@ -168,6 +171,10 @@ public final class PrisonHelperClient implements ClientModInitializer {
 
 	EventAlerts events() {
 		return events;
+	}
+
+	AlertText alertText() {
+		return alertText;
 	}
 
 	Rates rates() {

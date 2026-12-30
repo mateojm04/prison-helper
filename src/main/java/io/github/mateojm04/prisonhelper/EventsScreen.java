@@ -29,11 +29,8 @@ final class EventsScreen extends MenuScreen {
 
 		for (int i = 0; i < types.length; i++) {
 			EventType type = types[i];
-			toggle(Component.literal(type.title()), i % 2 == 0 ? left : right, y + i / 2 * STEP, half, () -> !config.disabledEvents.contains(type), () -> {
-				if (!config.disabledEvents.remove(type)) {
-					config.disabledEvents.add(type);
-				}
-			}).setTooltip(tooltip("prisonhelper.events.choose.hint"));
+			toggle(Component.literal(type.title()), i % 2 == 0 ? left : right, y + i / 2 * STEP, half, config.disabledEvents, type)
+					.setTooltip(tooltip("prisonhelper.events.choose.hint"));
 		}
 
 		y = heading("prisonhelper.menu.alert", left, y + (types.length + 1) / 2 * STEP + 2, contentWidth);
@@ -59,7 +56,7 @@ final class EventsScreen extends MenuScreen {
 	@Override
 	public void tick() {
 		super.tick();
-		testing &= mod.events().showingText();
+		testing &= mod.alertText().showing();
 	}
 
 	@Override
@@ -72,7 +69,7 @@ final class EventsScreen extends MenuScreen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 		if (testing) {
-			mod.events().drawText(graphics);
+			mod.alertText().draw(graphics);
 		} else {
 			super.extractRenderState(graphics, mouseX, mouseY, delta);
 		}

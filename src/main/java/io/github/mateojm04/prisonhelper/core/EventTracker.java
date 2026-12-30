@@ -18,7 +18,6 @@ public final class EventTracker {
 	/** An event is urgent when it has this long left. */
 	public static final long URGENT_MS = 2 * 60_000;
 	private static final long SAME_EVENT_MS = 5_000;
-	private static final Pattern FORMATTING = Pattern.compile("§.");
 	/** Only symbols may come before the text, so that a player who copies a message into the chat does not start a counter. */
 	private static final String START = "^[^\\p{L}\\p{N}\\n]*";
 	private static final String NAME = "(\\p{L}[\\p{L} '-]{0,40}?)";
@@ -93,7 +92,7 @@ public final class EventTracker {
 
 	/** Reads a chat message. Returns the event that starts with it, or null when none does. */
 	public @Nullable Event read(String message, long now) {
-		String text = FORMATTING.matcher(message).replaceAll("");
+		String text = ScoreboardParser.withoutCodes(message);
 		Matcher upcoming = NEXT.matcher(text);
 
 		if (upcoming.find()) {
@@ -134,7 +133,7 @@ public final class EventTracker {
 		List<Event> found = new ArrayList<>();
 
 		for (String bar : names) {
-			Matcher matcher = BAR.matcher(FORMATTING.matcher(bar).replaceAll(""));
+			Matcher matcher = BAR.matcher(ScoreboardParser.withoutCodes(bar));
 
 			if (!matcher.find()) {
 				continue;

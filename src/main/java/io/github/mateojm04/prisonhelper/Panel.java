@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** The lines of one of the panels, ready to be drawn. Nothing changes in it, except its place and its size. */
@@ -19,7 +18,8 @@ final class Panel {
 	private static final int ICON_GAP = 3;
 	private static final int URGENT_COLOR = 0xFFFF5555;
 
-	private record Line(@Nullable ItemStack icon, Component label, Component value, boolean urgent) {
+	/** The icon is null when the line has none. */
+	record Line(@Nullable ItemStack icon, Component label, Component value, boolean urgent) {
 	}
 
 	record Bounds(int x, int y, int width, int height) {
@@ -56,17 +56,17 @@ final class Panel {
 		if (main) {
 			for (Row row : Row.values()) {
 				if (!config.hidden.contains(row)) {
-					panel.addLine(null, row.label(), values.of(row), false);
+					panel.addLine(row.label(), values.of(row));
 				}
 			}
 
 			if (data.recording() != null) {
-				panel.addLine(null, Component.translatable("prisonhelper.row.session"), Component.literal(data.recording()), false);
+				panel.addLine(Component.translatable("prisonhelper.row.session"), Component.literal(data.recording()));
 			}
 		} else {
 			for (BestRow row : BestRow.values()) {
 				if (!config.hiddenBest.contains(row)) {
-					panel.addLine(null, row.label(), values.of(row), false);
+					panel.addLine(row.label(), values.of(row));
 				}
 			}
 		}
@@ -75,25 +75,19 @@ final class Panel {
 		return panel;
 	}
 
-	/** A line of the event panel. The icon is null when the event is not a known one. */
-	record EventLine(@Nullable Item icon, Component label, Component value, boolean urgent) {
-	}
-
-	static Panel events(Font font, Config config, List<EventLine> events) {
+	static Panel events(Font font, Config config, List<Line> events) {
 		Panel panel = new Panel(font, config, PanelKind.EVENT, Component.translatable("prisonhelper.events.title"));
 
-		for (EventLine event : events) {
-			panel.addLine(event.icon, event.label, event.value, event.urgent);
-		}
+		events.forEach(panel::addLine);
 
 		panel.measure();
 		return panel;
 	}
 
 	/** The text of an alert, in two centered lines without a background. */
-	static Panel alert(Font font, Config config, EventAlerts.Text text) {
-		Panel panel = new Panel(font, config, PanelKind.ALERT, text.name());
-		panel.addLine(null, text.status(), Component.empty(), text.urgent());
+	static Panel alert(Font font, Config config, AlertText.Message message) {
+		Panel panel = new Panel(font, config, PanelKind.ALERT, message.name());
+		panel.addLine(new Line(null, message.status(), Component.empty(), message.urgent()));
 		panel.width = PADDING * 2 + Math.max(font.width(panel.title), font.width(panel.lines.getFirst().label));
 		panel.height = PADDING * 2 + LINE * 2;
 		return panel;
@@ -116,8 +110,13 @@ final class Panel {
 		height = PADDING * 2 + LINE + lineHeight * lines.size();
 	}
 
-	private void addLine(@Nullable Item icon, Component label, Component value, boolean urgent) {
-		lines.add(new Line(icon == null ? null : new ItemStack(icon), config.font.apply(label), config.font.apply(value), urgent));
+	private void addLine(Component label, Component value) {
+		addLine(new Line(null, label, value, false));
+	}
+
+	/** Adds a line in the font that the player chose. */
+	private void addLine(Line line) {
+		lines.add(new Line(line.icon, config.font.apply(line.label), config.font.apply(line.value), line.urgent));
 	}
 
 	Bounds bounds(int screenWidth, int screenHeight) {

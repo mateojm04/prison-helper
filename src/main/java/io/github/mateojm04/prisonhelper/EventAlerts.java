@@ -9,16 +9,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import io.github.mateojm04.prisonhelper.core.EventTracker;
 import io.github.mateojm04.prisonhelper.core.EventType;
-import io.github.mateojm04.prisonhelper.core.Numbers;
 
 /** Shows the events in progress and alerts when one starts or is about to end. */
 final class EventAlerts {
-	private static final long TEXT_MS = 5_000;
 	private static final long REMINDER_MS = 60_000;
 	/** The message that starts an event may come a little after its countdown ends. */
 	private static final long LATE_START_MS = 10_000;
@@ -26,34 +24,8 @@ final class EventAlerts {
 	private static final long AWAY_MS = 10_000;
 	private static final EventTracker.Event EXAMPLE = new EventTracker.Event(EventType.ARCHAEOLOGY, "Archaeology", 10 * 60_000);
 
-	/** The text in front of the player: the name of the event and what happens to it. */
-	record Text(Component name, Component status, boolean urgent) {
-		static final Text EXAMPLE = started(EventAlerts.EXAMPLE);
-
-		static Text started(EventTracker.Event event) {
-			return new Text(name(event), Component.translatable("prisonhelper.alert.started"), false);
-		}
-
-		static Text ending(EventTracker.Event event, long now) {
-			return new Text(name(event), Component.translatable("prisonhelper.alert.ending", event.clock(now)), event.urgent(now));
-		}
-
-		static Text next(EventTracker.Next next, long now) {
-			return new Text(Component.translatable("prisonhelper.alert.name", next.name()),
-					Component.translatable("prisonhelper.alert.next", next.clock(now)), false);
-		}
-
-		static Text rank(int target) {
-			return new Text(Component.translatable("prisonhelper.alert.rank", Numbers.integer(target)),
-					Component.translatable("prisonhelper.alert.rank_ready"), false);
-		}
-
-		private static Component name(EventTracker.Event event) {
-			return Component.translatable("prisonhelper.alert.name", event.name());
-		}
-	}
-
 	private final Config config;
+	private final AlertText text;
 	private final EventTracker tracker = new EventTracker();
 	private @Nullable String server;
 	private boolean hidden;
@@ -65,11 +37,12 @@ final class EventAlerts {
 	/** The next event that needs no more alerts. */
 	private EventTracker.@Nullable Next announced;
 	private long leftPrisonAt = PrisonHelperClient.now() - AWAY_MS;
-	private @Nullable Text text;
-	private long textUntil;
+	/** Built again in every tick, which is less often than it is drawn, or null when there is nothing to show. */
+	private @Nullable Panel panel;
 
-	EventAlerts(Config config) {
+	EventAlerts(Config config, AlertText text) {
 		this.config = config;
+		this.text = text;
 	}
 
 	void read(String message, long now) {
@@ -79,7 +52,7 @@ final class EventAlerts {
 
 		if (started != null && enabled(started)) {
 			hidden = false;
-			alert(Text.started(started));
+			alert(AlertText.Message.started(started.name()));
 		} else if (started == null && (tracker.next() != before || !tracker.active().equals(running))) {
 			// The player has just used /evt, so they want to see the answer.
 			hidden = false;
@@ -95,7 +68,7 @@ final class EventAlerts {
 	void readBars(List<String> names, long now) {
 		for (EventTracker.Event event : tracker.readBars(names, now)) {
 			if (enabled(event)) {
-				alert(Text.ending(event, now));
+				alert(AlertText.Message.ending(event, now));
 			}
 		}
 	}
@@ -118,7 +91,7 @@ final class EventAlerts {
 
 		for (EventTracker.Event event : tracker.update(now)) {
 			if (!hidden && enabled(event)) {
-				alert(Text.ending(event, now));
+				alert(AlertText.Message.ending(event, now));
 			}
 		}
 
@@ -130,6 +103,8 @@ final class EventAlerts {
 		}
 
 		announceNext(now);
+		List<Panel.Line> lines = hidden || !config.eventVisible ? List.of() : lines(now);
+		panel = lines.isEmpty() ? null : Panel.events(Minecraft.getInstance().font, config, lines);
 	}
 
 	private boolean soon(EventTracker.@Nullable Next next, long now) {
@@ -147,8 +122,8 @@ final class EventAlerts {
 		announced = next;
 		EventType type = EventType.of(next.name());
 
-		if (!hidden && type != null && !config.disabledEvents.contains(type)) {
-			alert(Text.next(next, now));
+		if (!hidden && type != null && enabled(type)) {
+			alert(AlertText.Message.next(next, now));
 		}
 	}
 
@@ -157,11 +132,15 @@ final class EventAlerts {
 	}
 
 	private boolean enabled(EventTracker.Event event) {
-		return !config.disabledEvents.contains(event.type());
+		return enabled(event.type());
 	}
 
-	private List<Panel.EventLine> lines(long now) {
-		List<Panel.EventLine> lines = new ArrayList<>();
+	private boolean enabled(EventType type) {
+		return !config.disabledEvents.contains(type);
+	}
+
+	private List<Panel.Line> lines(long now) {
+		List<Panel.Line> lines = new ArrayList<>();
 		EventTracker.Next next = tracker.next();
 
 		for (EventTracker.Event event : tracker.active()) {
@@ -171,28 +150,27 @@ final class EventAlerts {
 		}
 
 		if (next != null) {
-			lines.add(new Panel.EventLine(icon(EventType.of(next.name())), Component.translatable("prisonhelper.events.next", next.name()), Component.literal(next.clock(now)), false));
+			lines.add(new Panel.Line(icon(EventType.of(next.name())), Component.translatable("prisonhelper.events.next", next.name()), Component.literal(next.clock(now)), false));
 		} else if (reminding(now)) {
-			lines.add(new Panel.EventLine(null, Component.translatable("prisonhelper.events.reminder"), Component.literal("/evt"), false));
+			lines.add(new Panel.Line(null, Component.translatable("prisonhelper.events.reminder"), Component.literal("/evt"), false));
 		}
 
 		return lines;
 	}
 
-	private static Panel.EventLine line(EventTracker.Event event, long now) {
-		return new Panel.EventLine(icon(event.type()), Component.literal(event.name()), Component.literal(event.clock(now)), event.urgent(now));
+	private static Panel.Line line(EventTracker.Event event, long now) {
+		return new Panel.Line(icon(event.type()), Component.literal(event.name()), Component.literal(event.clock(now)), event.urgent(now));
 	}
 
-	private static @Nullable Item icon(@Nullable EventType type) {
-		return switch (type) {
-			case null -> null;
+	private static @Nullable ItemStack icon(@Nullable EventType type) {
+		return type == null ? null : new ItemStack(switch (type) {
 			case MINES -> Items.DIAMOND_ORE;
 			case DUNGEON -> Items.DIAMOND_SWORD;
 			case FARM -> Items.CARROT;
 			case FOREST -> Items.GOLDEN_AXE;
 			case FISHING -> Items.FISHING_ROD;
 			case ARCHAEOLOGY -> Items.DIAMOND_SHOVEL;
-		};
+		});
 	}
 
 	/** The events go on after reconnecting to the same server, but not in another one. */
@@ -203,7 +181,7 @@ final class EventAlerts {
 			remindFrom = Long.MAX_VALUE;
 			inPrison = false;
 			leftPrisonAt = PrisonHelperClient.now() - AWAY_MS;
-			text = null;
+			text.clear();
 		}
 
 		server = address;
@@ -219,48 +197,28 @@ final class EventAlerts {
 	}
 
 	void test() {
-		alert(Text.EXAMPLE);
+		alert(AlertText.Message.EXAMPLE);
 	}
 
-	private void alert(Text shown) {
-		alert(shown, config.alertVisible, config.alertSound, config.alertVolume);
-	}
+	private void alert(AlertText.Message message) {
+		if (config.alertVisible) {
+			text.show(message);
+		} else {
+			text.clear();
+		}
 
-	/** Tells the player that they have the money for the target rank. */
-	void rankReady(int target) {
-		alert(Text.rank(target), true, config.rankSound, config.rankVolume);
-	}
-
-	private void alert(Text shown, boolean visible, AlertSound sound, int volume) {
-		text = visible ? shown : null;
-		textUntil = PrisonHelperClient.now() + TEXT_MS;
-		sound.play(volume);
+		config.alertSound.play(config.alertVolume);
 	}
 
 	void draw(GuiGraphicsExtractor graphics) {
-		Font font = Minecraft.getInstance().font;
-		List<Panel.EventLine> lines = hidden || !config.eventVisible ? List.of() : lines(PrisonHelperClient.now());
-
-		if (!lines.isEmpty()) {
-			Panel.events(font, config, lines).draw(graphics);
-		}
-
-		drawText(graphics);
-	}
-
-	boolean showingText() {
-		return text != null && PrisonHelperClient.now() < textUntil;
-	}
-
-	void drawText(GuiGraphicsExtractor graphics) {
-		if (showingText()) {
-			Panel.alert(Minecraft.getInstance().font, config, text).draw(graphics);
+		if (panel != null) {
+			panel.draw(graphics);
 		}
 	}
 
 	/** The real events when there are some, and a made-up one otherwise. */
 	Panel previewPanel(Font font) {
-		List<Panel.EventLine> lines = lines(PrisonHelperClient.now());
+		List<Panel.Line> lines = lines(PrisonHelperClient.now());
 		return Panel.events(font, config, lines.isEmpty() ? List.of(line(EXAMPLE, 0)) : lines);
 	}
 }

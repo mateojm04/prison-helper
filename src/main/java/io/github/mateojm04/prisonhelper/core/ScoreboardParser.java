@@ -84,9 +84,14 @@ public final class ScoreboardParser {
 		return found;
 	}
 
+	/** Removes the formatting codes of the game, such as the colours. */
+	static String withoutCodes(String text) {
+		return FORMATTING.matcher(text).replaceAll("");
+	}
+
 	/** Removes colour codes and turns decorative letters into plain lower case ones. */
 	static String normalize(String line) {
-		String plain = Normalizer.normalize(FORMATTING.matcher(line).replaceAll(""), Normalizer.Form.NFKC);
+		String plain = Normalizer.normalize(withoutCodes(line), Normalizer.Form.NFKC);
 		StringBuilder result = new StringBuilder(plain.length());
 
 		for (char c : plain.toCharArray()) {

@@ -122,11 +122,11 @@ public class EventsGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> {
 			events.joined(null);
 			events.read("[!] No event is running right now. Next: Mines in 13 minutes at /mine.", PrisonHelperClient.now() - 10 * 60_000);
-			check(!events.showingText(), "too early for the next event");
+			check(!mod.alertText().showing(), "too early for the next event");
 			mod.config().nextAlertMinutes = 5;
 		});
 		context.waitTicks(3);
-		check(events.showingText(), "alert before the next event");
+		check(mod.alertText().showing(), "alert before the next event");
 		context.takeScreenshot("9k4-next-soon");
 		context.runOnClient(client -> mod.config().nextAlertMinutes = 2);
 		// From rank 10,250 to 10,300 it takes about 15T.
@@ -134,10 +134,10 @@ public class EventsGameTest implements FabricClientGameTest {
 		server.runCommand("scoreboard players display name money prison \"Money: 5T / 302B\"");
 		context.runOnClient(client -> mod.config().targetRank = 10_300);
 		context.waitTicks(130);
-		check(!events.showingText(), "not enough money yet");
+		check(!mod.alertText().showing(), "not enough money yet");
 		server.runCommand("scoreboard players display name money prison \"Money: 16T / 302B\"");
 		context.waitTicks(25);
-		check(events.showingText(), "enough money for the target");
+		check(mod.alertText().showing(), "enough money for the target");
 		context.takeScreenshot("9k5-rank");
 		context.runOnClient(client -> {
 			mod.config().targetRank = 0;
