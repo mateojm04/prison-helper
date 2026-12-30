@@ -96,7 +96,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 			events.joined(server == null ? null : server.ip);
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> disconnected = true);
-		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> rates.saveBest());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> rates.save());
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("panel"), (graphics, deltaTracker) -> {
 			Minecraft client = Minecraft.getInstance();

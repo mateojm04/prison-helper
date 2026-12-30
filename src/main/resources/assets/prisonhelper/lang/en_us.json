@@ -107,5 +107,17 @@
 	"prisonhelper.events.choose": "Choose events",
 	"prisonhelper.events.choose.hint": "The events you turn off are not shown or announced.",
 	"prisonhelper.events.next": "Next: %s",
-	"prisonhelper.events.reminder": "To see the next one, type"
+	"prisonhelper.events.reminder": "To see the next one, type",
+	"prisonhelper.menu.summary": "Summary",
+	"prisonhelper.summary.session": "Since you entered Prison",
+	"prisonhelper.summary.days": "By day",
+	"prisonhelper.summary.time": "Time",
+	"prisonhelper.summary.ranks": "Ranks",
+	"prisonhelper.summary.money": "Money",
+	"prisonhelper.summary.tokens": "Tokens",
+	"prisonhelper.summary.gems": "Gems",
+	"prisonhelper.summary.period": "%s - %s: %s",
+	"prisonhelper.summary.best": "Best day: %s",
+	"prisonhelper.summary.today": "today",
+	"prisonhelper.summary.empty": "No data for these days. It is saved as you play in Prison."
 }

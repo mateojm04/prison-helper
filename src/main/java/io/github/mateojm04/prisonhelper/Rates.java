@@ -22,7 +22,7 @@ import io.github.mateojm04.prisonhelper.core.ScoreboardParser;
 import io.github.mateojm04.prisonhelper.core.Session;
 import io.github.mateojm04.prisonhelper.core.SessionRecorder;
 
-/** Everything measured from the scoreboard: the average and live rates, the records and the sessions. */
+/** Everything measured from the scoreboard: the average and live rates, the records, the sessions and the progress. */
 final class Rates {
 	/** A rate that keeps rising beats the record every second, so it is written to disk less often. */
 	private static final long SAVE_BEST_MS = 30_000;
@@ -38,6 +38,7 @@ final class Rates {
 	private boolean bestUnsaved;
 	private long bestSavedAt = PrisonHelperClient.now();
 	private final SessionStore sessions = new SessionStore();
+	private final Progress progress = new Progress();
 	private final SessionRecorder recorder = new SessionRecorder();
 	/** The last lines of the scoreboard and what was read in them. */
 	private List<String> lines = List.of();
@@ -95,9 +96,10 @@ final class Rates {
 		}
 	}
 
-	/** Updates what is kept on disk: the best rates and the session being measured. */
+	/** Updates what is kept on disk: the best rates, the progress and the session being measured. */
 	void record(Minecraft client, long now, PrisonSnapshot reading) {
 		double factor = RankMath.factor(reading);
+		progress.sample(now, reading, factor);
 		bestUnsaved |= best.sample(now, reading, factor);
 
 		if (bestUnsaved && now - bestSavedAt >= SAVE_BEST_MS) {
@@ -122,7 +124,13 @@ final class Rates {
 		}
 	}
 
-	void saveBest() {
+	/** Writes what is still unsaved. */
+	void save() {
+		saveBest();
+		progress.save();
+	}
+
+	private void saveBest() {
 		if (bestUnsaved) {
 			bestUnsaved = false;
 			BEST_FILE.write(best.best());
@@ -147,7 +155,7 @@ final class Rates {
 	void disconnected() {
 		snapshot = null;
 		reset();
-		saveBest();
+		save();
 	}
 
 	void setLive(boolean on) {
@@ -155,6 +163,10 @@ final class Rates {
 		config.save();
 		live.reset();
 		changed.run();
+	}
+
+	Progress progress() {
+		return progress;
 	}
 
 	SessionStore sessions() {
