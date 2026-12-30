@@ -94,7 +94,7 @@ final class MenuButton extends Button {
 					graphics.outline(x, y, width, height, ACCENT);
 				}
 
-				fit(graphics, font, getMessage(), x + 3, middle, width - 6, !active ? SWITCH_OFF : selected ? ACCENT : color, true);
+				Draw.fit(graphics, font, getMessage(), x + 3, middle, width - 6, !active ? SWITCH_OFF : selected ? ACCENT : color, true);
 			}
 			case NAVIGATION -> {
 				if (selected) {
@@ -104,21 +104,17 @@ final class MenuButton extends Button {
 				int textX = x + PADDING + 1;
 
 				if (icon != null) {
-					graphics.pose().pushMatrix();
-					graphics.pose().translate(textX, y + (height - 12) / 2f);
-					graphics.pose().scale(0.75f);
-					graphics.item(icon, 0, 0);
-					graphics.pose().popMatrix();
+					Draw.icon(graphics, icon, textX, y + (height - Draw.ICON) / 2f);
 					textX += 16;
 				}
 
-				fit(graphics, font, getMessage(), textX, middle, right - 2 - textX, selected ? ACCENT : TEXT, false);
+				Draw.fit(graphics, font, getMessage(), textX, middle, right - 2 - textX, selected ? ACCENT : TEXT, false);
 			}
 			case SWITCH -> {
 				int switchX = right - SWITCH_WIDTH - 3;
 				int switchY = y + (height - SWITCH_HEIGHT) / 2;
 				int knobX = selected ? switchX + SWITCH_WIDTH - SWITCH_HEIGHT : switchX;
-				fit(graphics, font, getMessage(), x + PADDING, middle, switchX - 4 - x - PADDING, selected ? TEXT : MUTED, false);
+				Draw.fit(graphics, font, getMessage(), x + PADDING, middle, switchX - 4 - x - PADDING, selected ? TEXT : MUTED, false);
 				graphics.fill(switchX, switchY, switchX + SWITCH_WIDTH, switchY + SWITCH_HEIGHT, selected ? SWITCH_ON : SWITCH_OFF);
 				graphics.fill(knobX, switchY - 1, knobX + SWITCH_HEIGHT, switchY + SWITCH_HEIGHT + 1, 0xFFFFFFFF);
 			}
@@ -127,16 +123,5 @@ final class MenuButton extends Button {
 		if (keyboard) {
 			graphics.outline(x, y, width, height, 0xFFFFFFFF);
 		}
-	}
-
-	/** Draws a text in one line, smaller than usual if it would not fit. */
-	static void fit(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int space, int color, boolean centered) {
-		int textWidth = font.width(text);
-		float scale = Math.min(1, space / (float) Math.max(1, textWidth));
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(centered ? Math.round(x + (space - textWidth * scale) / 2) : x, y + 4 * (1 - scale));
-		graphics.pose().scale(scale);
-		graphics.text(font, text, 0, 0, color, true);
-		graphics.pose().popMatrix();
 	}
 }

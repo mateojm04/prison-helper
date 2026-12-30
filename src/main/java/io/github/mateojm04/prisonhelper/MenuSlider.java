@@ -60,7 +60,7 @@ final class MenuSlider extends AbstractSliderButton {
 		// Along the bottom, so that it never covers the text.
 		graphics.fill(getX(), bottom - 2, handleX, bottom, MenuButton.ACCENT);
 		graphics.fill(handleX, bottom - 5, handleX + HANDLE, bottom, 0xFFFFFFFF);
-		MenuButton.fit(graphics, Minecraft.getInstance().font, getMessage(), getX() + 4, getY() + (height - 8) / 2, width - 8, MenuButton.TEXT, true);
+		Draw.fit(graphics, Minecraft.getInstance().font, getMessage(), getX() + 4, getY() + (height - 8) / 2, width - 8, MenuButton.TEXT, true);
 
 		if (isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard()) {
 			graphics.outline(getX(), getY(), width, height, 0xFFFFFFFF);

@@ -1,6 +1,7 @@
 package io.github.mateojm04.prisonhelper;
 
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
@@ -76,18 +77,11 @@ public final class Config {
 	}
 
 	private void fix() {
-		x = Math.clamp(x, 0, 1);
-		y = Math.clamp(y, 0, 1);
-		scalePercent = Math.clamp(scalePercent, MIN_SCALE, MAX_SCALE);
-		bestX = Math.clamp(bestX, 0, 1);
-		bestY = Math.clamp(bestY, 0, 1);
-		bestScalePercent = Math.clamp(bestScalePercent, MIN_SCALE, MAX_SCALE);
-		eventX = Math.clamp(eventX, 0, 1);
-		eventY = Math.clamp(eventY, 0, 1);
-		eventScalePercent = Math.clamp(eventScalePercent, MIN_SCALE, MAX_SCALE);
-		alertX = Math.clamp(alertX, 0, 1);
-		alertY = Math.clamp(alertY, 0, 1);
-		alertScalePercent = Math.clamp(alertScalePercent, MIN_SCALE, MAX_SCALE);
+		for (PanelKind kind : PanelKind.values()) {
+			kind.move(this, Math.clamp(kind.x(this), 0, 1), Math.clamp(kind.y(this), 0, 1));
+			kind.resize(this, Math.clamp(kind.scalePercent(this), MIN_SCALE, MAX_SCALE));
+		}
+
 		alertVolume = Math.clamp(alertVolume, 0, 100);
 		windowMinutes = Math.clamp(windowMinutes, 1, 60);
 		targetRank = Math.clamp(targetRank, 0, PrisonHelperClient.MAX_RANK);
@@ -113,7 +107,7 @@ public final class Config {
 		Set<E> known = EnumSet.noneOf(type);
 
 		if (read != null) {
-			read.stream().filter(row -> row != null).forEach(known::add);
+			read.stream().filter(Objects::nonNull).forEach(known::add);
 		}
 
 		return known;

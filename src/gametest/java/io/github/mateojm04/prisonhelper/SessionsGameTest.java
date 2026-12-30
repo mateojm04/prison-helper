@@ -31,7 +31,7 @@ public class SessionsGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			context.takeScreenshot("8b-comparison");
 			context.runOnClient(client -> {
-				SessionStore store = ((SessionsScreen) client.screen).mod.sessions();
+				SessionStore store = ((SessionsScreen) client.screen).mod.rates().sessions();
 				check(store.size() == 2, "two sessions");
 				check(store.afterSession().rank() == 10250 && store.beforeSession().rank() == 8767, "newest compared with the previous one");
 				check(store.afterSession().gemSpike() && !store.beforeSession().gemSpike(), "spike marked");
@@ -43,10 +43,10 @@ public class SessionsGameTest implements FabricClientGameTest {
 			context.clickScreenButton("✘");
 			context.waitTicks(3);
 			context.takeScreenshot("8c-confirm");
-			context.runOnClient(client -> check(((SessionsScreen) client.screen).mod.sessions().size() == 2, "first click only asks"));
+			context.runOnClient(client -> check(((SessionsScreen) client.screen).mod.rates().sessions().size() == 2, "first click only asks"));
 			context.clickScreenButton("?");
 			context.waitTicks(3);
-			context.runOnClient(client -> check(((SessionsScreen) client.screen).mod.sessions().size() == 1, "second click deletes"));
+			context.runOnClient(client -> check(((SessionsScreen) client.screen).mod.rates().sessions().size() == 1, "second click deletes"));
 
 			context.runOnClient(client -> {
 				Path folder = FabricLoader.getInstance().getConfigDir();
@@ -75,18 +75,18 @@ public class SessionsGameTest implements FabricClientGameTest {
 		context.clickScreenButton("prisonhelper.sessions.measure");
 		context.runOnClient(client -> {
 			PrisonHelperClient mod = ((SessionsScreen) client.screen).mod;
-			mod.resetRates();
+			mod.rates().reset();
 
 			for (int s = 0; s <= 300; s++) {
-				mod.record(client, s * 1000L, new PrisonSnapshot(rank, new Numbers.Amount(Math.round((13.5e12 + money * s / 60) / 1e11) * 1e11, 1e11),
+				mod.rates().record(client, s * 1000L, new PrisonSnapshot(rank, new Numbers.Amount(Math.round((13.5e12 + money * s / 60) / 1e11) * 1e11, 1e11),
 						null, (long) (tokens * s / 60), (long) (gems * s / 60) + (s >= 150 ? spike : 0)));
 
 				if (s == 192) {
-					check("3:12 / 5:00".equals(mod.recordingProgress()), "progress");
+					check("3:12 / 5:00".equals(mod.rates().recordingProgress()), "progress");
 				}
 			}
 
-			check(mod.recordingProgress() == null, "finished");
+			check(mod.rates().recordingProgress() == null, "finished");
 		});
 		context.waitTicks(3);
 	}

@@ -25,6 +25,11 @@ public final class RankMath {
 		return Math.abs(shownCost - expected) / expected > MAX_DEVIATION ? shownCost / Math.pow(rank, B) : DEFAULT_A;
 	}
 
+	/** The factor that fits the cost shown on the scoreboard, or the documented one when there is none. */
+	public static double factor(PrisonSnapshot snapshot) {
+		return snapshot.nextCost() == null ? DEFAULT_A : calibrate(snapshot.rank(), snapshot.nextCost().value());
+	}
+
 	/** Cost of every rank from {@code from} up to {@code to}. */
 	public static double totalCost(int from, int to, double a) {
 		return a * powerSum(from, to, B);

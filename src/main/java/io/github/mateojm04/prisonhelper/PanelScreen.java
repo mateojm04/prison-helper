@@ -32,19 +32,15 @@ final class PanelScreen extends MenuScreen {
 		int y = heading(title, x, top + STEP + 4, space);
 
 		for (Row row : rows) {
-			toggle(row.label(), x, y, space, () -> !config.hidden.contains(row), () -> {
-				if (!config.hidden.remove(row)) {
-					config.hidden.add(row);
-				}
-			});
+			toggle(row.label(), x, y, space, config.hidden, row);
 			y += STEP;
 		}
 	}
 
 	@Override
 	protected void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		if (controls < contentWidth && config.visible) {
-			new Panel(font, config, mod.previewData(), PanelKind.MAIN).drawCentered(graphics, left + controls + 8, left + contentWidth, top, bottom);
+		if (config.visible) {
+			drawPreview(graphics, PanelKind.MAIN, controls);
 		}
 	}
 }

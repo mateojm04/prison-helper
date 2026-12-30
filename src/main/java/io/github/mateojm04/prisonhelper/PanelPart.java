@@ -1,7 +1,5 @@
 package io.github.mateojm04.prisonhelper;
 
-import java.util.Locale;
-
 import net.minecraft.network.chat.Component;
 
 /** A part of the panel that has its own color. */
@@ -9,7 +7,7 @@ enum PanelPart {
 	BACKGROUND, TITLE, LABELS, VALUES;
 
 	Component label() {
-		return Component.translatable("prisonhelper.part." + name().toLowerCase(Locale.ROOT));
+		return Labels.of("part", this);
 	}
 
 	int color(Config config) {

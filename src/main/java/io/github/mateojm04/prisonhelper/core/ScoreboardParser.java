@@ -14,6 +14,7 @@ public final class ScoreboardParser {
 	private static final String SMALL_CAPS = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ";
 	private static final String SMALL_CAPS_PLAIN = "abcdefghijklmnopqrstuvwyz";
 
+	private static final Pattern FORMATTING = Pattern.compile("§.");
 	private static final Pattern RANK = label("prison\\s*rank");
 	private static final Pattern MONEY = label("money");
 	private static final Pattern TOKENS = label("tokens");
@@ -85,7 +86,7 @@ public final class ScoreboardParser {
 
 	/** Removes colour codes and turns decorative letters into plain lower case ones. */
 	static String normalize(String line) {
-		String plain = Normalizer.normalize(line.replaceAll("§.", ""), Normalizer.Form.NFKC);
+		String plain = Normalizer.normalize(FORMATTING.matcher(line).replaceAll(""), Normalizer.Form.NFKC);
 		StringBuilder result = new StringBuilder(plain.length());
 
 		for (char c : plain.toCharArray()) {

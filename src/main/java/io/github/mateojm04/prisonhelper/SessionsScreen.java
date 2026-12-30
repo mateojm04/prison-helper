@@ -35,7 +35,7 @@ final class SessionsScreen extends MenuScreen {
 
 	SessionsScreen(PrisonHelperClient mod) {
 		super(mod, MenuSection.SESSIONS);
-		this.sessions = mod.sessions();
+		this.sessions = mod.rates().sessions();
 	}
 
 	private int pages() {
@@ -50,7 +50,7 @@ final class SessionsScreen extends MenuScreen {
 	protected void addContent() {
 		shownSessions = sessions.size();
 		page = Math.min(page, pages() - 1);
-		measure = button(measureText(), left, top, contentWidth, mod::toggleRecording);
+		measure = button(measureText(), left, top, contentWidth, mod.rates()::toggleRecording);
 		measure.setTooltip(tooltip("prisonhelper.sessions.measure.tooltip"));
 
 		for (int i = page * PER_PAGE; i < Math.min(sessions.size(), (page + 1) * PER_PAGE); i++) {
@@ -64,14 +64,14 @@ final class SessionsScreen extends MenuScreen {
 	}
 
 	private void addSession(int index, int y) {
-		addRenderableWidget(MenuButton.choice(left, y, SMALL, Component.literal("A"), index == sessions.before(), () -> {
+		choice(Component.literal("A"), left, y, SMALL, index == sessions.before(), () -> {
 			sessions.setBefore(index);
-			refresh();
-		})).setTooltip(tooltip("prisonhelper.sessions.a.tooltip"));
-		addRenderableWidget(MenuButton.choice(left + SMALL + 2, y, SMALL, Component.literal("B"), index == sessions.after(), () -> {
+			deleting = -1;
+		}).setTooltip(tooltip("prisonhelper.sessions.a.tooltip"));
+		choice(Component.literal("B"), left + SMALL + 2, y, SMALL, index == sessions.after(), () -> {
 			sessions.setAfter(index);
-			refresh();
-		})).setTooltip(tooltip("prisonhelper.sessions.b.tooltip"));
+			deleting = -1;
+		}).setTooltip(tooltip("prisonhelper.sessions.b.tooltip"));
 
 		int nameX = left + 2 * (SMALL + 2) + 2;
 		EditBox name = new EditBox(font, nameX, y, left + contentWidth - SMALL - GAP - nameX, CONTROL, Component.translatable("prisonhelper.sessions.name"));
@@ -106,8 +106,8 @@ final class SessionsScreen extends MenuScreen {
 	}
 
 	private Component measureText() {
-		return mod.recordingProgress() == null ? Component.translatable("prisonhelper.sessions.measure")
-				: Component.translatable("prisonhelper.sessions.cancel", mod.recordingProgress());
+		String progress = mod.rates().recordingProgress();
+		return progress == null ? Component.translatable("prisonhelper.sessions.measure") : Component.translatable("prisonhelper.sessions.cancel", progress);
 	}
 
 	@Override
@@ -185,7 +185,7 @@ final class SessionsScreen extends MenuScreen {
 	private void cell(GuiGraphicsExtractor graphics, int column, int y, Component text, int color) {
 		int x = left + (int) (COLUMNS[column] * contentWidth);
 		int space = column == COLUMNS.length - 1 || text.getString().startsWith("*") ? left + contentWidth - x : (int) (COLUMNS[column + 1] * contentWidth) + left - x - 4;
-		MenuButton.fit(graphics, font, text, x, y, space, color, false);
+		Draw.fit(graphics, font, text, x, y, space, color, false);
 	}
 
 	@Override
