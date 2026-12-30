@@ -119,5 +119,13 @@
 	"prisonhelper.summary.period": "%s - %s: %s",
 	"prisonhelper.summary.best": "Mejor día: %s",
 	"prisonhelper.summary.today": "hoy",
-	"prisonhelper.summary.empty": "No hay datos de estos días. Se guardan solos mientras juegas en Prison."
+	"prisonhelper.summary.empty": "No hay datos de estos días. Se guardan solos mientras juegas en Prison.",
+	"prisonhelper.alert.next": "Empieza en %s",
+	"prisonhelper.alert.rank": "Rango %s",
+	"prisonhelper.alert.rank_ready": "¡Ya tienes el dinero!",
+	"prisonhelper.events.before": "Avisar antes del próximo: %s min",
+	"prisonhelper.events.before.off": "Avisar antes del próximo: no",
+	"prisonhelper.events.before.tooltip": "Necesita la respuesta de /evt, así que escríbelo una vez después de cada evento.",
+	"prisonhelper.menu.rank_alert": "Avisar al tener el dinero",
+	"prisonhelper.menu.rank_alert.tooltip": "Un sonido y un texto cuando tu dinero alcanza para el rango objetivo."
 }

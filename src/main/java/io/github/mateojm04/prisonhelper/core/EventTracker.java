@@ -49,8 +49,12 @@ public final class EventTracker {
 
 	/** The event that /evt announces as the next one. It may be of a kind that is not followed. */
 	public record Next(String name, long startsAt) {
+		public long left(long now) {
+			return Math.max(0, startsAt - now);
+		}
+
 		public String clock(long now) {
-			return EventTracker.clock(Math.max(0, startsAt - now));
+			return EventTracker.clock(left(now));
 		}
 	}
 

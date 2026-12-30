@@ -21,6 +21,7 @@ import io.github.mateojm04.prisonhelper.core.RateTracker;
 import io.github.mateojm04.prisonhelper.core.ScoreboardParser;
 import io.github.mateojm04.prisonhelper.core.Session;
 import io.github.mateojm04.prisonhelper.core.SessionRecorder;
+import io.github.mateojm04.prisonhelper.core.TargetWatch;
 
 /** Everything measured from the scoreboard: the average and live rates, the records, the sessions and the progress. */
 final class Rates {
@@ -39,6 +40,7 @@ final class Rates {
 	private long bestSavedAt = PrisonHelperClient.now();
 	private final SessionStore sessions = new SessionStore();
 	private final Progress progress = new Progress();
+	private final TargetWatch targetWatch = new TargetWatch();
 	private final SessionRecorder recorder = new SessionRecorder();
 	/** The last lines of the scoreboard and what was read in them. */
 	private List<String> lines = List.of();
@@ -84,6 +86,12 @@ final class Rates {
 		}
 
 		changed.run();
+	}
+
+	/** Whether the money has become enough for the target rank since the last call. */
+	boolean targetReached() {
+		return snapshot != null && snapshot.money() != null
+				&& targetWatch.sample(snapshot.rank(), snapshot.money().value(), config.targetRank, RankMath.factor(snapshot));
 	}
 
 	/** Follows the scoreboard between two calls of {@link #sample}, so that the live rates change as soon as it does. */

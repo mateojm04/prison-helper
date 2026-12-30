@@ -2,7 +2,7 @@
 
 [English](#english) · [Español](#español)
 
-![Prison Helper panel / Panel de Prison Helper](docs/panel.png)
+[![Latest release / Última versión](https://img.shields.io/github/v/release/mateojm04/prison-helper)](https://github.com/mateojm04/prison-helper/releases/latest)
 
 ## English
 
@@ -12,23 +12,53 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 > This is an unofficial project, not affiliated with Advancius. The mod is not on the server's [list of approved mods](https://www.advancius.net/approvedmods/), so check with the staff before using it there.
 
+![The main panel, the best rate panel and the event counter](docs/en/panel.png)
+
+*The pictures were taken in a local world with example values.*
+
 ### Features
 
+**Rates and ranks**
+
 - Money, Tokens and Gems per minute and per hour.
-- The rank you can reach now, the money needed for a target rank, and the time left.
+- The rank you can reach now, the money needed for a target rank, and the time left, with an alert when you have the money.
 - Live data: your rates of the last few seconds, updated as soon as the scoreboard changes.
 - A separate panel with the best rate you have kept up for five minutes, and how long the target rank would take at that rate.
-- Panels you can move, resize and recolor, with values you can hide and five extra fonts.
-- An event counter: a panel that appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, with an alert when it starts and when 2 minutes are left. You can turn each event off. You choose the sound, the volume and where the text goes.
-- The next event: type the server's `/evt` command yourself, and the panel counts down to the next event or shows the time left of the current one.
-- A summary: the time played, ranks, Money, Tokens and Gems gained since you entered Prison, and a chart of what you gained each day. It keeps one total per day for the last 365 days played, in a file of less than 100 KB.
-- A session comparison: measure five minutes, save the result and compare it with another session.
+
+**Events**
+
+![The alert that appears when an event starts](docs/en/event.png)
+
+- A counter appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, and shows the time left until it ends.
+- An alert with sound and text when the event starts and when 2 minutes are left. You choose the sound, the volume and where the text goes, or turn the text off.
+- You can turn each of the six events on or off.
+- If you join during an event, the time is read from the server's boss bar while it is on screen.
+- For the next event, type the server's `/evt` command yourself and the panel counts down to it. An alert goes off before it starts, 2 minutes by default. A reminder to type `/evt` appears when you enter Prison and when an event ends.
+
+**Menu**
+
+![The event section of the menu](docs/en/menu.png)
+
+- Everything is in one window, with sections for General, Main panel, Best rate, Events, Summary, Sessions and Appearance.
+- You can move and resize every panel directly over the game, and hide the values you do not need.
+- You can change the colors of the panels and choose between five extra fonts.
 - English and Spanish.
+
+![The appearance section, with colors, fonts and a preview](docs/en/style.png)
+
+**Summary and sessions**
+
+![Two sessions compared](docs/en/sessions.png)
+
+- A summary with the time played and the ranks, Money, Tokens and Gems gained since you entered Prison, and a chart of what you gained each day. It keeps one total per day for the last 365 days played, in a file of less than 100 KB.
+- Measure five minutes, save the result and compare it with another session, for example to see whether a new pickaxe or enchantment pays off.
 
 ### Install
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your version of Minecraft.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for that version and the Prison Helper `.jar` from [Releases](https://github.com/mateojm04/prison-helper/releases) that ends in it, such as `+1.21.11.jar`, in your `mods` folder.
+
+To update, replace the old `.jar` with the new one. Your settings are kept.
 
 ### Use
 
@@ -66,23 +96,53 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 > Es un proyecto no oficial, sin relación con Advancius. El mod no figura en la [lista de mods aprobados](https://www.advancius.net/approvedmods/) del servidor, así que consulta con el staff antes de usarlo allí.
 
+![El panel principal, el panel de mejor ritmo y el contador de eventos](docs/es/panel.png)
+
+*Las capturas son de un mundo local con valores de ejemplo.*
+
 ### Funciones
 
+**Ritmos y rangos**
+
 - Money, Tokens y Gems por minuto y por hora.
-- El rango que puedes alcanzar ahora, el dinero que falta para un rango objetivo y el tiempo restante.
+- El rango que puedes alcanzar ahora, el dinero que falta para un rango objetivo y el tiempo restante, con un aviso cuando ya tienes el dinero.
 - Datos en vivo: tus ritmos de los últimos segundos, que se actualizan en cuanto cambia el scoreboard.
 - Un panel aparte con el mejor ritmo que has mantenido durante cinco minutos y cuánto tardarías en llegar al rango objetivo con ese ritmo.
-- Paneles que puedes mover, cambiar de tamaño y de color, con valores que puedes ocultar y cinco fuentes adicionales.
-- Un contador de eventos: un panel que aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, con un aviso cuando empieza y cuando quedan 2 minutos. Puedes desactivar cada evento. Tú eliges el sonido, el volumen y dónde va el texto.
-- El próximo evento: escribe tú el comando `/evt` del servidor, y el panel muestra la cuenta atrás hasta el próximo evento o el tiempo que le queda al actual.
-- Un resumen: el tiempo jugado y los rangos, Money, Tokens y Gems que has ganado desde que entraste a Prison, y una gráfica con lo que ganas cada día. Guarda un total por día de los últimos 365 días jugados, en un archivo de menos de 100 KB.
-- Un comparador de sesiones: mide cinco minutos, guarda el resultado y compáralo con otra sesión.
+
+**Eventos**
+
+![El aviso que aparece cuando empieza un evento](docs/es/event.png)
+
+- Un contador aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, y muestra el tiempo que le queda.
+- Un aviso con sonido y texto cuando empieza el evento y cuando quedan 2 minutos. Tú eliges el sonido, el volumen y dónde va el texto, o lo quitas.
+- Puedes activar o desactivar cada uno de los seis eventos.
+- Si entras con un evento ya empezado, el tiempo se lee de la barra del servidor mientras esté en pantalla.
+- Para el próximo evento, escribe tú el comando `/evt` del servidor y el panel muestra la cuenta atrás. Un aviso suena antes de que empiece, por defecto 2 minutos. Un recordatorio para escribir `/evt` aparece al entrar en Prison y cuando termina un evento.
+
+**Menú**
+
+![La sección de eventos del menú](docs/es/menu.png)
+
+- Todo está en una sola ventana, con secciones para General, Panel principal, Mejor ritmo, Eventos, Resumen, Sesiones y Apariencia.
+- Puedes mover y cambiar de tamaño cada panel directamente sobre el juego, y ocultar los valores que no necesites.
+- Puedes cambiar los colores de los paneles y elegir entre cinco fuentes adicionales.
 - Español e inglés.
+
+![La sección de apariencia, con colores, fuentes y vista previa](docs/es/style.png)
+
+**Resumen y sesiones**
+
+![Dos sesiones comparadas](docs/es/sessions.png)
+
+- Un resumen con el tiempo jugado y los rangos, Money, Tokens y Gems que has ganado desde que entraste a Prison, y una gráfica con lo que ganas cada día. Guarda un total por día de los últimos 365 días jugados, en un archivo de menos de 100 KB.
+- Mide cinco minutos, guarda el resultado y compáralo con otra sesión, por ejemplo para saber si un pico o un encantamiento nuevo rinde más.
 
 ### Instalación
 
 1. Instala [Fabric Loader](https://fabricmc.net/use/) para tu versión de Minecraft.
 2. Pon [Fabric API](https://modrinth.com/mod/fabric-api) para esa versión y el `.jar` de Prison Helper que termina en ella, como `+1.21.11.jar`, en tu carpeta `mods`. Los `.jar` están en [Releases](https://github.com/mateojm04/prison-helper/releases).
+
+Para actualizar, cambia el `.jar` anterior por el nuevo. Tus ajustes se conservan.
 
 ### Uso
 

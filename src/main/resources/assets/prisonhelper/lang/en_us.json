@@ -119,5 +119,13 @@
 	"prisonhelper.summary.period": "%s - %s: %s",
 	"prisonhelper.summary.best": "Best day: %s",
 	"prisonhelper.summary.today": "today",
-	"prisonhelper.summary.empty": "No data for these days. It is saved as you play in Prison."
+	"prisonhelper.summary.empty": "No data for these days. It is saved as you play in Prison.",
+	"prisonhelper.alert.next": "Starts in %s",
+	"prisonhelper.alert.rank": "Rank %s",
+	"prisonhelper.alert.rank_ready": "You have the money!",
+	"prisonhelper.events.before": "Alert before the next event: %s min",
+	"prisonhelper.events.before.off": "Alert before the next event: off",
+	"prisonhelper.events.before.tooltip": "It needs the answer to /evt, so type it once after each event.",
+	"prisonhelper.menu.rank_alert": "Alert when I have the money",
+	"prisonhelper.menu.rank_alert.tooltip": "A sound and a text when your money is enough for the target rank."
 }

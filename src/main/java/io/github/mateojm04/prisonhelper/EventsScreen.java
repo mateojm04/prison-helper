@@ -39,14 +39,11 @@ final class EventsScreen extends MenuScreen {
 		y = heading("prisonhelper.menu.alert", left, y + (types.length + 1) / 2 * STEP + 2, contentWidth);
 		toggle(Component.translatable("prisonhelper.menu.alert_text"), left, y, contentWidth, () -> config.alertVisible, () -> config.alertVisible = !config.alertVisible);
 		y += STEP;
-		button(soundText(), left, y, half, () -> {
-			AlertSound[] sounds = AlertSound.values();
-			config.alertSound = sounds[(config.alertSound.ordinal() + 1) % sounds.length];
-			playSound();
-			rebuildWidgets();
-		});
-		addRenderableWidget(new MenuSlider(right, y, half, () -> config.alertVolume / 100d, value -> config.alertVolume = (int) Math.round(value * 100),
-				this::volumeText, this::playSound));
+		soundControls(y, () -> config.alertSound, sound -> config.alertSound = sound, () -> config.alertVolume, volume -> config.alertVolume = volume);
+		y += STEP;
+		addRenderableWidget(new MenuSlider(left, y, contentWidth, () -> config.nextAlertMinutes / (double) Config.MAX_NEXT_ALERT,
+				value -> config.nextAlertMinutes = (int) Math.round(value * Config.MAX_NEXT_ALERT), this::nextText, () -> {
+				})).setTooltip(tooltip("prisonhelper.events.before.tooltip"));
 		y += STEP;
 		button(Component.translatable("prisonhelper.events.test"), left, y, contentWidth, () -> {
 			mod.events().test();
@@ -54,17 +51,9 @@ final class EventsScreen extends MenuScreen {
 		});
 	}
 
-	private void playSound() {
-		config.alertSound.play(config.alertVolume);
-	}
-
-	private Component soundText() {
-		return Component.translatable("prisonhelper.events.sound", config.alertSound.label());
-	}
-
-	private Component volumeText() {
-		return config.alertVolume == 0 ? Component.translatable("prisonhelper.events.mute")
-				: Component.translatable("prisonhelper.events.volume", config.alertVolume);
+	private Component nextText() {
+		return config.nextAlertMinutes == 0 ? Component.translatable("prisonhelper.events.before.off")
+				: Component.translatable("prisonhelper.events.before", config.nextAlertMinutes);
 	}
 
 	@Override

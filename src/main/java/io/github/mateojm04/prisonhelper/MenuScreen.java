@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
@@ -111,6 +115,20 @@ abstract class MenuScreen extends Screen {
 
 	protected MenuButton button(Component label, int x, int y, int space, Runnable action) {
 		return addRenderableWidget(MenuButton.plain(x, y, space, label, action));
+	}
+
+	/** Adds a row with the sound of an alert and its volume. Both play the sound when they change. */
+	protected void soundControls(int y, Supplier<AlertSound> sound, Consumer<AlertSound> setSound, IntSupplier volume, IntConsumer setVolume) {
+		int half = (contentWidth - GAP) / 2;
+		Runnable play = () -> sound.get().play(volume.getAsInt());
+		button(Component.translatable("prisonhelper.events.sound", sound.get().label()), left, y, half, () -> {
+			setSound.accept(sound.get().next());
+			play.run();
+			rebuildWidgets();
+		});
+		addRenderableWidget(new MenuSlider(left + contentWidth - half, y, half, () -> volume.getAsInt() / 100d, value -> setVolume.accept((int) Math.round(value * 100)),
+				() -> volume.getAsInt() == 0 ? Component.translatable("prisonhelper.events.mute") : Component.translatable("prisonhelper.events.volume", volume.getAsInt()),
+				play));
 	}
 
 	/** Adds one of several options. The controls are built again when the choice changes. */

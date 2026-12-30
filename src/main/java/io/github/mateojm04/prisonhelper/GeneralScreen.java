@@ -23,6 +23,12 @@ final class GeneralScreen extends MenuScreen {
 		target.setResponder(text -> config.targetRank = parseTarget(text));
 		addRenderableWidget(target);
 
+		y += STEP;
+		toggle(Component.translatable("prisonhelper.menu.rank_alert"), left, y, contentWidth, () -> config.rankAlert, () -> config.rankAlert = !config.rankAlert)
+				.setTooltip(tooltip("prisonhelper.menu.rank_alert.tooltip"));
+		y += STEP;
+		soundControls(y, () -> config.rankSound, sound -> config.rankSound = sound, () -> config.rankVolume, volume -> config.rankVolume = volume);
+
 		y = heading("prisonhelper.menu.rates", left, y + STEP + 6, contentWidth);
 		toggle(Component.translatable("prisonhelper.menu.live"), left, y, contentWidth, () -> config.live, () -> mod.rates().setLive(!config.live))
 				.setTooltip(tooltip("prisonhelper.screen.live.tooltip"));
