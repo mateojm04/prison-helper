@@ -23,7 +23,7 @@ It only reads what is already on your screen. It does not automate anything, cli
 - Money, Tokens and Gems per minute and per hour.
 - The rank you can reach now, the money needed for a target rank, and the time left, with an alert when you have the money.
 - Live data: your rates of the last few seconds, updated as soon as the scoreboard changes.
-- A separate panel with the best rate you have kept up for five minutes, and how long the target rank would take at that rate.
+- A separate panel with the rate of your best minute, and how long the target rank would take at that rate.
 
 **Events**
 
@@ -107,7 +107,7 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 - Money, Tokens y Gems por minuto y por hora.
 - El rango que puedes alcanzar ahora, el dinero que falta para un rango objetivo y el tiempo restante, con un aviso cuando ya tienes el dinero.
 - Datos en vivo: tus ritmos de los últimos segundos, que se actualizan en cuanto cambia el scoreboard.
-- Un panel aparte con el mejor ritmo que has mantenido durante cinco minutos y cuánto tardarías en llegar al rango objetivo con ese ritmo.
+- Un panel aparte con el ritmo de tu mejor minuto y cuánto tardarías en llegar al rango objetivo con ese ritmo.
 
 **Eventos**
 

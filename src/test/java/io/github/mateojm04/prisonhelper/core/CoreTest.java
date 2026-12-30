@@ -454,9 +454,9 @@ class CoreTest {
 	void keepsTheBestRate() {
 		BestTracker tracker = new BestTracker(BestRates.NONE);
 		Miner miner = new Miner(tracker);
-		miner.mine(290, 2e12, 9000, 13.5e12);
+		miner.mine(58, 2e12, 9000, 13.5e12);
 		assertEquals(BestRates.NONE, tracker.best());
-		assertEquals(96, tracker.progressPercent());
+		assertEquals(95, tracker.progressPercent());
 		miner.mine(60, 2e12, 9000, 13.5e12);
 		assertEquals(2e12, tracker.best().money().perMinute(), 0.05e12);
 		miner.mine(400, 3e12, 9000, 13.5e12);
@@ -472,6 +472,31 @@ class CoreTest {
 		assertEquals(9000, tracker.best().money().rank());
 		tracker.clear();
 		assertEquals(BestRates.NONE, tracker.best());
+	}
+
+	/** What was reported from the game: slow moments and pauses around a good stretch must not lower the record. */
+	@Test
+	void theBestMinuteIsNotLoweredByWhatSurroundsIt() {
+		BestTracker tracker = new BestTracker(new BestRates(new BestRates.Best(3.62e12, 12016), null, null));
+		Miner miner = new Miner(tracker);
+
+		for (int i = 0; i < 10; i++) {
+			miner.mine(70, 4.2e12, 12016, 300e12);
+			miner.mine(20, 0, 12016, 300e12);
+			miner.mine(60, 3.2e12, 12016, 300e12);
+		}
+
+		assertEquals(4.2e12, tracker.best().money().perMinute(), 0.06e12);
+	}
+
+	/** Hours of steady mining must not add up the luck of the rounding. The lowest income moves the scoreboard only every 20 seconds. */
+	@Test
+	void roundingDoesNotInflateTheRecord() {
+		for (double income : new double[] {0.3e12, 0.7e12, 1.3e12, 2.1e12, 4.24e12, 9e12}) {
+			BestTracker tracker = new BestTracker(BestRates.NONE);
+			new Miner(tracker).mine(7200, income, 9000, 101e12);
+			assertEquals(income, tracker.best().money().perMinute(), income * (income < 0.5e12 ? 0.05 : 0.015), "income " + income);
+		}
 	}
 
 	@Test

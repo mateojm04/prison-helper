@@ -64,7 +64,7 @@
 	"prisonhelper.best.clear.tooltip": "Olvida los récords guardados y busca otros nuevos.\n\nÚsalo si perdiste un multiplicador y ya no puedes alcanzar ese ritmo.",
 	"prisonhelper.value.measuring_percent": "midiendo %s%%",
 	"prisonhelper.screen.live.tooltip": "Muestra tus ritmos de los últimos segundos y los actualiza en cuanto cambia el scoreboard. Se mueven más que los del promedio.\n\nEl tiempo restante usa tu último minuto minando. Se mantiene mientras no ganas dinero.",
-	"prisonhelper.screen.best.tooltip": "Un panel aparte con el mejor ritmo que has mantenido durante 5 minutos y cuánto tardarías en llegar al rango objetivo con ese ritmo.",
+	"prisonhelper.screen.best.tooltip": "Un panel aparte con tu mejor minuto y cuánto tardarías en llegar al rango objetivo con ese ritmo.\n\nLos premios sueltos no cuentan. Los datos en vivo pueden superarlo durante unos segundos.",
 	"prisonhelper.command.live_on": "Datos en vivo activados.",
 	"prisonhelper.command.live_off": "Datos en vivo desactivados.",
 	"key.prisonhelper.hide_event": "Ocultar o mostrar el evento actual",

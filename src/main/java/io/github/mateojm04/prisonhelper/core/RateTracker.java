@@ -60,17 +60,17 @@ public final class RateTracker {
 		return (long) gems.meter.total();
 	}
 
-	/** Rates that are safe to keep as a record, once there is at least this much measured time. */
-	OptionalDouble moneyRecord(long minimumMs) {
-		return money.meter.record(minimumMs);
+	/** Rates that are safe to keep as a record, measured over the shortest of these times that is precise enough. */
+	OptionalDouble moneyRecord(long shortestMs, long longestMs) {
+		return money.meter.record(shortestMs, longestMs);
 	}
 
-	OptionalDouble tokensRecord(long minimumMs) {
-		return tokens.meter.record(minimumMs);
+	OptionalDouble tokensRecord(long shortestMs, long longestMs) {
+		return tokens.meter.record(shortestMs, longestMs);
 	}
 
-	OptionalDouble gemsRecord(long minimumMs) {
-		return gems.meter.record(minimumMs);
+	OptionalDouble gemsRecord(long shortestMs, long longestMs) {
+		return gems.meter.record(shortestMs, longestMs);
 	}
 
 	long moneyMeasuredMs() {

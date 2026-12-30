@@ -64,7 +64,7 @@
 	"prisonhelper.best.clear.tooltip": "Forgets the saved records and looks for new ones.\n\nUse it if you lost a booster and can no longer reach that rate.",
 	"prisonhelper.value.measuring_percent": "measuring %s%%",
 	"prisonhelper.screen.live.tooltip": "Shows your rates of the last few seconds, and updates them as soon as the scoreboard changes. They move more than the average ones.\n\nThe time left uses your last minute of mining. It stays as it is while you are not earning.",
-	"prisonhelper.screen.best.tooltip": "A separate panel with the best rate you have kept up for 5 minutes, and how long the target rank would take at that rate.",
+	"prisonhelper.screen.best.tooltip": "A separate panel with your best minute, and how long the target rank would take at that rate.\n\nOne-off prizes do not count. The live data can go above it for a few seconds.",
 	"prisonhelper.command.live_on": "Live data on.",
 	"prisonhelper.command.live_off": "Live data off.",
 	"key.prisonhelper.hide_event": "Hide or show the current event",
