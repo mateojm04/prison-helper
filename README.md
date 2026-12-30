@@ -29,7 +29,7 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 ![The alert that appears when an event starts](docs/en/event.png)
 
-- A counter appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, and shows the time left until it ends.
+- A counter appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, and shows its icon and the time left until it ends.
 - An alert with sound and text when the event starts and when 2 minutes are left. You choose the sound, the volume and where the text goes, or turn the text off.
 - Alerts can play your own mp3, ogg or wav file. In the menu, drag it onto **Events** or, for the rank alert, onto **General**. You can also press **+** and put it in the folder that opens, then click the sound button until it appears. Only the first 15 seconds play.
 - You can turn each of the six events on or off.
@@ -49,10 +49,12 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 **Summary and sessions**
 
-![Two sessions compared](docs/en/sessions.png)
+![The summary, with a chart of what was gained each day](docs/en/summary.png)
 
 - A summary with the time played and the ranks, Money, Tokens and Gems gained since you entered Prison, and a chart of what you gained each day. It keeps one total per day for the last 365 days played, in a file of less than 100 KB.
 - Measure five minutes, save the result and compare it with another session, for example to see whether a new pickaxe or enchantment pays off.
+
+![Two sessions compared](docs/en/sessions.png)
 
 ### Install
 
@@ -114,7 +116,7 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 ![El aviso que aparece cuando empieza un evento](docs/es/event.png)
 
-- Un contador aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, y muestra el tiempo que le queda.
+- Un contador aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, y muestra su icono y el tiempo que le queda.
 - Un aviso con sonido y texto cuando empieza el evento y cuando quedan 2 minutos. Tú eliges el sonido, el volumen y dónde va el texto, o lo quitas.
 - Los avisos pueden usar tu propio archivo mp3, ogg o wav. En el menú, arrástralo a **Eventos** o, para el aviso de rango, a **General**. También puedes pulsar **+**, ponerlo en la carpeta que se abre y pulsar el botón del sonido hasta que salga. Solo suenan los primeros 15 segundos.
 - Puedes activar o desactivar cada uno de los seis eventos.
@@ -134,10 +136,12 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 **Resumen y sesiones**
 
-![Dos sesiones comparadas](docs/es/sessions.png)
+![El resumen, con una gráfica de lo ganado cada día](docs/es/summary.png)
 
 - Un resumen con el tiempo jugado y los rangos, Money, Tokens y Gems que has ganado desde que entraste a Prison, y una gráfica con lo que ganas cada día. Guarda un total por día de los últimos 365 días jugados, en un archivo de menos de 100 KB.
 - Mide cinco minutos, guarda el resultado y compáralo con otra sesión, por ejemplo para saber si un pico o un encantamiento nuevo rinde más.
+
+![Dos sesiones comparadas](docs/es/sessions.png)
 
 ### Instalación
 
