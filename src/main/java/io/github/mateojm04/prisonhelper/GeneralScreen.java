@@ -30,7 +30,7 @@ final class GeneralScreen extends MenuScreen {
 		soundControls(y, () -> config.rankSound, sound -> config.rankSound = sound, () -> config.rankVolume, volume -> config.rankVolume = volume);
 
 		y = heading("prisonhelper.menu.rates", left, y + STEP + 6, contentWidth);
-		toggle(Component.translatable("prisonhelper.menu.live"), left, y, contentWidth, () -> config.live, () -> mod.setLive(!config.live))
+		toggle(Component.translatable("prisonhelper.menu.live"), left, y, contentWidth, () -> config.live, () -> mod.rates().setLive(!config.live))
 				.setTooltip(tooltip("prisonhelper.screen.live.tooltip"));
 		y += STEP;
 		label("prisonhelper.menu.window", left + 5, y, contentWidth - 10);
@@ -39,13 +39,11 @@ final class GeneralScreen extends MenuScreen {
 
 		for (int i = 0; i < WINDOWS.length; i++) {
 			int minutes = WINDOWS[i];
-			addRenderableWidget(MenuButton.choice(left + i * (space + GAP), y, space, Component.literal(Integer.toString(minutes)), config.windowMinutes == minutes, () -> {
-				config.windowMinutes = minutes;
-				rebuildWidgets();
-			})).setTooltip(tooltip("prisonhelper.screen.window.tooltip"));
+			choice(Component.literal(Integer.toString(minutes)), left + i * (space + GAP), y, space, config.windowMinutes == minutes, () -> config.windowMinutes = minutes)
+					.setTooltip(tooltip("prisonhelper.screen.window.tooltip"));
 		}
 
-		button(Component.translatable("prisonhelper.screen.reset"), left, y + STEP + 6, contentWidth, mod::resetRates)
+		button(Component.translatable("prisonhelper.screen.reset"), left, y + STEP + 6, contentWidth, mod.rates()::reset)
 				.setTooltip(tooltip("prisonhelper.screen.reset.tooltip"));
 	}
 

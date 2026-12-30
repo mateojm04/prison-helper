@@ -126,9 +126,7 @@ final class StyleScreen extends MenuScreen {
 			graphics.fill(x + 1, paletteY + 1, x + swatch - 2, paletteY + SWATCH_HEIGHT - 1, 0xFF000000 | PALETTE[i]);
 		}
 
-		if (controls < contentWidth) {
-			new Panel(font, config, mod.previewData(), PanelKind.MAIN).drawCentered(graphics, left + controls + 8, left + contentWidth, top, bottom);
-		}
+		drawPreview(graphics, PanelKind.MAIN, controls);
 	}
 
 	/** The middle of a color of the palette, for the in-game tests. */

@@ -1,6 +1,5 @@
 package io.github.mateojm04.prisonhelper;
 
-import java.util.Locale;
 import java.util.function.Function;
 
 import net.minecraft.network.chat.Component;
@@ -26,7 +25,7 @@ enum MenuSection {
 	}
 
 	Component label() {
-		return Component.translatable("prisonhelper.menu." + name().toLowerCase(Locale.ROOT));
+		return Labels.of("menu", this);
 	}
 
 	ItemStack icon() {

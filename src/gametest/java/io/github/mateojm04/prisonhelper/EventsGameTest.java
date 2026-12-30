@@ -64,7 +64,7 @@ public class EventsGameTest implements FabricClientGameTest {
 			context.takeScreenshot("9e-started");
 
 			// An event that began almost eight minutes ago.
-			context.runOnClient(client -> events.read(FARM, EventAlerts.now() - 8 * 60_000 + 500));
+			context.runOnClient(client -> events.read(FARM, PrisonHelperClient.now() - 8 * 60_000 + 500));
 			context.waitTicks(20);
 			context.takeScreenshot("9f-ending");
 			context.waitTicks(110);
@@ -100,7 +100,7 @@ public class EventsGameTest implements FabricClientGameTest {
 		// Every event, each with its icon.
 		context.runOnClient(client -> {
 			for (EventType type : EventType.values()) {
-				events.read("► " + type.title() + " Event Started (ends in 10 minutes)", EventAlerts.now() - 6_000);
+				events.read("► " + type.title() + " Event Started (ends in 10 minutes)", PrisonHelperClient.now() - 6_000);
 			}
 		});
 		context.waitTicks(3);
@@ -111,7 +111,7 @@ public class EventsGameTest implements FabricClientGameTest {
 		});
 		// In Prison, the reminder comes back when an event ends, even if its counter was hidden.
 		context.runOnClient(client -> {
-			events.read(FARM, EventAlerts.now() - 10 * 60_000 + 500);
+			events.read(FARM, PrisonHelperClient.now() - 10 * 60_000 + 500);
 			events.toggleHidden();
 			check(!events.showing(), "hidden before it ends");
 		});
@@ -120,7 +120,7 @@ public class EventsGameTest implements FabricClientGameTest {
 		context.takeScreenshot("9k3-after-event");
 		// The alert before the next event goes off once, at the time chosen in the settings.
 		context.runOnClient(client -> {
-			events.read("[!] No event is running right now. Next: Mines in 13 minutes at /mine.", EventAlerts.now() - 10 * 60_000);
+			events.read("[!] No event is running right now. Next: Mines in 13 minutes at /mine.", PrisonHelperClient.now() - 10 * 60_000);
 			check(!events.showingText(), "too early for the next event");
 			mod.config().nextAlertMinutes = 5;
 		});

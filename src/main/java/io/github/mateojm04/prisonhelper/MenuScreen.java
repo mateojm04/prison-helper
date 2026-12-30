@@ -2,6 +2,7 @@ package io.github.mateojm04.prisonhelper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -103,6 +104,15 @@ abstract class MenuScreen extends Screen {
 		return addRenderableWidget(MenuButton.toggle(x, y, space, label, on, action));
 	}
 
+	/** A switch for one of several values, which is on while the value is not in the set of those left out. */
+	protected <E> MenuButton toggle(Component label, int x, int y, int space, Set<E> leftOut, E value) {
+		return toggle(label, x, y, space, () -> !leftOut.contains(value), () -> {
+			if (!leftOut.remove(value)) {
+				leftOut.add(value);
+			}
+		});
+	}
+
 	protected MenuButton button(Component label, int x, int y, int space, Runnable action) {
 		return addRenderableWidget(MenuButton.plain(x, y, space, label, action));
 	}
@@ -122,8 +132,8 @@ abstract class MenuScreen extends Screen {
 	}
 
 	/** Adds one of several options. The controls are built again when the choice changes. */
-	protected void choice(Component label, int x, int y, int space, boolean selected, Runnable action) {
-		addRenderableWidget(MenuButton.choice(x, y, space, label, selected, () -> {
+	protected MenuButton choice(Component label, int x, int y, int space, boolean selected, Runnable action) {
+		return addRenderableWidget(MenuButton.choice(x, y, space, label, selected, () -> {
 			action.run();
 			rebuildWidgets();
 		}));
@@ -131,6 +141,13 @@ abstract class MenuScreen extends Screen {
 
 	protected static Tooltip tooltip(String key) {
 		return Tooltip.create(Component.translatable(key));
+	}
+
+	/** Shows how a panel looks in the space that the controls leave at their right, if any. */
+	protected void drawPreview(GuiGraphicsExtractor graphics, PanelKind kind, int controls) {
+		if (controls < contentWidth) {
+			mod.previewPanel(font, kind).drawCentered(graphics, left + controls + 8, left + contentWidth, top, bottom);
+		}
 	}
 
 	@Override
@@ -144,7 +161,7 @@ abstract class MenuScreen extends Screen {
 		graphics.text(font, title, left, windowY + 7, 0xFFFFFFFF, true);
 
 		for (Text text : texts) {
-			MenuButton.fit(graphics, font, text.text, text.x, text.y, text.width, text.heading ? MenuButton.ACCENT : MenuButton.TEXT, false);
+			Draw.fit(graphics, font, text.text, text.x, text.y, text.width, text.heading ? MenuButton.ACCENT : MenuButton.TEXT, false);
 		}
 
 		super.extractRenderState(graphics, mouseX, mouseY, delta);

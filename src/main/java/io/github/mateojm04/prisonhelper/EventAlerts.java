@@ -64,16 +64,12 @@ final class EventAlerts {
 	private boolean inPrison;
 	/** The next event that needs no more alerts. */
 	private EventTracker.@Nullable Next announced;
-	private long leftPrisonAt = now() - AWAY_MS;
+	private long leftPrisonAt = PrisonHelperClient.now() - AWAY_MS;
 	private @Nullable Text text;
 	private long textUntil;
 
 	EventAlerts(Config config) {
 		this.config = config;
-	}
-
-	static long now() {
-		return System.nanoTime() / 1_000_000;
 	}
 
 	void read(String message, long now) {
@@ -203,10 +199,10 @@ final class EventAlerts {
 	void joined(@Nullable String address) {
 		if (address == null || !address.equals(server)) {
 			tracker.clear();
-			remindUntil = now();
+			remindUntil = PrisonHelperClient.now();
 			remindFrom = Long.MAX_VALUE;
 			inPrison = false;
-			leftPrisonAt = now() - AWAY_MS;
+			leftPrisonAt = PrisonHelperClient.now() - AWAY_MS;
 			text = null;
 		}
 
@@ -219,7 +215,7 @@ final class EventAlerts {
 	}
 
 	boolean showing() {
-		return !hidden && !lines(now()).isEmpty();
+		return !hidden && !lines(PrisonHelperClient.now()).isEmpty();
 	}
 
 	void test() {
@@ -237,13 +233,13 @@ final class EventAlerts {
 
 	private void alert(Text shown, boolean visible, AlertSound sound, int volume) {
 		text = visible ? shown : null;
-		textUntil = now() + TEXT_MS;
+		textUntil = PrisonHelperClient.now() + TEXT_MS;
 		sound.play(volume);
 	}
 
 	void draw(GuiGraphicsExtractor graphics) {
 		Font font = Minecraft.getInstance().font;
-		List<Panel.EventLine> lines = hidden || !config.eventVisible ? List.of() : lines(now());
+		List<Panel.EventLine> lines = hidden || !config.eventVisible ? List.of() : lines(PrisonHelperClient.now());
 
 		if (!lines.isEmpty()) {
 			Panel.events(font, config, lines).draw(graphics);
@@ -253,7 +249,7 @@ final class EventAlerts {
 	}
 
 	boolean showingText() {
-		return text != null && now() < textUntil;
+		return text != null && PrisonHelperClient.now() < textUntil;
 	}
 
 	void drawText(GuiGraphicsExtractor graphics) {
@@ -264,7 +260,7 @@ final class EventAlerts {
 
 	/** The real events when there are some, and a made-up one otherwise. */
 	Panel previewPanel(Font font) {
-		List<Panel.EventLine> lines = lines(now());
+		List<Panel.EventLine> lines = lines(PrisonHelperClient.now());
 		return Panel.events(font, config, lines.isEmpty() ? List.of(line(EXAMPLE, 0)) : lines);
 	}
 }

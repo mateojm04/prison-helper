@@ -1,5 +1,8 @@
 package io.github.mateojm04.prisonhelper;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -22,6 +25,8 @@ final class MovePanelsScreen extends Screen {
 	private PanelKind lastResized = PanelKind.MAIN;
 	private double grabX;
 	private double grabY;
+	/** The panels on screen, built once per frame and used until the next one. */
+	private final Map<PanelKind, Panel> panels = new EnumMap<>(PanelKind.class);
 
 	MovePanelsScreen(PrisonHelperClient mod, Screen parent) {
 		super(Component.translatable("prisonhelper.menu.move"));
@@ -32,6 +37,7 @@ final class MovePanelsScreen extends Screen {
 
 	@Override
 	protected void init() {
+		buildPanels();
 		addRenderableWidget(MenuButton.plain(width / 2 - DONE_WIDTH / 2, height - 24, DONE_WIDTH, CommonComponents.GUI_DONE, this::onClose));
 	}
 
@@ -57,21 +63,27 @@ final class MovePanelsScreen extends Screen {
 		minecraft.setScreen(parent);
 	}
 
+	private void buildPanels() {
+		panels.clear();
+
+		for (PanelKind kind : PanelKind.values()) {
+			if (kind.visible(config)) {
+				panels.put(kind, mod.previewPanel(font, kind));
+			}
+		}
+	}
+
 	/** Draws the panels on top of everything else. */
 	private void extractPanels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		buildPanels();
 		graphics.nextStratum();
 		PanelKind active = dragging != null ? dragging : kindAt(mouseX, mouseY);
 
-		for (PanelKind kind : PanelKind.values()) {
-			if (!kind.visible(config)) {
-				continue;
-			}
-
-			Panel panel = mod.previewPanel(font, kind);
-			Panel.Bounds bounds = panel.bounds(width, height);
-			panel.draw(graphics);
+		for (PanelKind kind : panels.keySet()) {
+			panels.get(kind).draw(graphics);
 
 			if (kind == active) {
+				Panel.Bounds bounds = bounds(kind);
 				graphics.outline(bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, OUTLINE_COLOR);
 			}
 
@@ -80,15 +92,15 @@ final class MovePanelsScreen extends Screen {
 	}
 
 	private Panel.Bounds bounds(PanelKind kind) {
-		return mod.previewPanel(font, kind).bounds(width, height);
+		return panels.get(kind).bounds(width, height);
 	}
 
 	/** The panel under the cursor. Where they overlap, it is the one drawn last. */
 	private @Nullable PanelKind kindAt(double x, double y) {
 		PanelKind found = null;
 
-		for (PanelKind kind : PanelKind.values()) {
-			if (kind.visible(config) && bounds(kind).contains(x, y)) {
+		for (PanelKind kind : panels.keySet()) {
+			if (bounds(kind).contains(x, y)) {
 				found = kind;
 			}
 		}

@@ -22,17 +22,13 @@ final class BestScreen extends MenuScreen {
 		int y = heading("prisonhelper.menu.values", left, top + STEP + 4, controls);
 
 		for (BestRow row : BestRow.values()) {
-			toggle(row.label(), left, y, controls, () -> !config.hiddenBest.contains(row), () -> {
-				if (!config.hiddenBest.remove(row)) {
-					config.hiddenBest.add(row);
-				}
-			});
+			toggle(row.label(), left, y, controls, config.hiddenBest, row);
 			y += STEP;
 		}
 
 		button(Component.translatable(confirming ? "prisonhelper.best.clear.confirm" : "prisonhelper.best.clear"), left, y + 4, controls, () -> {
 			if (confirming) {
-				mod.clearBest();
+				mod.rates().clearBest();
 			}
 
 			confirming = !confirming;
@@ -42,8 +38,8 @@ final class BestScreen extends MenuScreen {
 
 	@Override
 	protected void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		if (controls < contentWidth && config.bestVisible) {
-			new Panel(font, config, mod.previewData(), PanelKind.BEST).drawCentered(graphics, left + controls + 8, left + contentWidth, top, bottom);
+		if (config.bestVisible) {
+			drawPreview(graphics, PanelKind.BEST, controls);
 		}
 	}
 }
