@@ -21,6 +21,7 @@ It only reads what is already on your screen. It does not automate anything, cli
 - Panels you can move, resize and recolor, with values you can hide and five extra fonts.
 - An event counter: a panel that appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, with an alert when it starts and when 2 minutes are left. You can turn each event off. You choose the sound, the volume and where the text goes.
 - The next event: type the server's `/evt` command yourself, and the panel counts down to the next event or shows the time left of the current one.
+- A summary: the time played, ranks, Money, Tokens and Gems gained since you entered Prison, and a chart of what you gained each day. It keeps one total per day for the last 365 days played, in a file of less than 100 KB.
 - A session comparison: measure five minutes, save the result and compare it with another session.
 - English and Spanish.
 
@@ -41,6 +42,7 @@ Press **K** to open the menu. The list on the left has a section for each part o
 | `/prisonhelper live` | Turns the live data on or off |
 | `/prisonhelper events` | Opens the event settings |
 | `/prisonhelper reset` | Restarts the rates |
+| `/prisonhelper summary` | Opens the summary and the history by day |
 | `/prisonhelper sessions` | Opens the session comparison |
 | `/prisonhelper debug` | Copies the scoreboard text and the values read from it, for bug reports |
 
@@ -73,6 +75,7 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 - Paneles que puedes mover, cambiar de tamaño y de color, con valores que puedes ocultar y cinco fuentes adicionales.
 - Un contador de eventos: un panel que aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, con un aviso cuando empieza y cuando quedan 2 minutos. Puedes desactivar cada evento. Tú eliges el sonido, el volumen y dónde va el texto.
 - El próximo evento: escribe tú el comando `/evt` del servidor, y el panel muestra la cuenta atrás hasta el próximo evento o el tiempo que le queda al actual.
+- Un resumen: el tiempo jugado y los rangos, Money, Tokens y Gems que has ganado desde que entraste a Prison, y una gráfica con lo que ganas cada día. Guarda un total por día de los últimos 365 días jugados, en un archivo de menos de 100 KB.
 - Un comparador de sesiones: mide cinco minutos, guarda el resultado y compáralo con otra sesión.
 - Español e inglés.
 
@@ -93,6 +96,7 @@ Pulsa **K** para abrir el menú. La lista de la izquierda tiene una sección par
 | `/prisonhelper live` | Activa o desactiva los datos en vivo |
 | `/prisonhelper events` | Abre los ajustes de eventos |
 | `/prisonhelper reset` | Reinicia los ritmos |
+| `/prisonhelper summary` | Abre el resumen y el historial por días |
 | `/prisonhelper sessions` | Abre el comparador de sesiones |
 | `/prisonhelper debug` | Copia el texto del scoreboard y los valores leídos, para informar de errores |
 

@@ -107,5 +107,17 @@
 	"prisonhelper.events.choose": "Elegir eventos",
 	"prisonhelper.events.choose.hint": "Los eventos que desactives no se muestran ni avisan.",
 	"prisonhelper.events.next": "Próximo: %s",
-	"prisonhelper.events.reminder": "Para ver el próximo, escribe"
+	"prisonhelper.events.reminder": "Para ver el próximo, escribe",
+	"prisonhelper.menu.summary": "Resumen",
+	"prisonhelper.summary.session": "Desde que entraste a Prison",
+	"prisonhelper.summary.days": "Por días",
+	"prisonhelper.summary.time": "Tiempo",
+	"prisonhelper.summary.ranks": "Rangos",
+	"prisonhelper.summary.money": "Money",
+	"prisonhelper.summary.tokens": "Tokens",
+	"prisonhelper.summary.gems": "Gemas",
+	"prisonhelper.summary.period": "%s - %s: %s",
+	"prisonhelper.summary.best": "Mejor día: %s",
+	"prisonhelper.summary.today": "hoy",
+	"prisonhelper.summary.empty": "No hay datos de estos días. Se guardan solos mientras juegas en Prison."
 }

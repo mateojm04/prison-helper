@@ -13,6 +13,7 @@ enum MenuSection {
 	PANEL(Items.DIAMOND_PICKAXE, PanelScreen::new),
 	BEST(Items.NETHER_STAR, BestScreen::new),
 	EVENTS(Items.CLOCK, EventsScreen::new),
+	SUMMARY(Items.FILLED_MAP, SummaryScreen::new),
 	SESSIONS(Items.WRITABLE_BOOK, SessionsScreen::new),
 	STYLE(Items.PAINTING, StyleScreen::new);
 

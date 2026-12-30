@@ -26,6 +26,7 @@ final class PrisonHelperCommand {
 		Config config = mod.config();
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> dispatcher.register(literal(PrisonHelperClient.MOD_ID)
 				.executes(open(mod, MenuSection.GENERAL))
+				.then(literal("summary").executes(open(mod, MenuSection.SUMMARY)))
 				.then(literal("sessions").executes(open(mod, MenuSection.SESSIONS)))
 				.then(literal("events").executes(open(mod, MenuSection.EVENTS)))
 				.then(literal("target")
