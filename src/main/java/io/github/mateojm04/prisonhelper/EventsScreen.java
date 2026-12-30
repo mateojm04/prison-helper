@@ -36,7 +36,7 @@ final class EventsScreen extends MenuScreen {
 		y = heading("prisonhelper.menu.alert", left, y + (types.length + 1) / 2 * STEP + 2, contentWidth);
 		toggle(Component.translatable("prisonhelper.menu.alert_text"), left, y, contentWidth, () -> config.alertVisible, () -> config.alertVisible = !config.alertVisible);
 		y += STEP;
-		soundControls(y, () -> config.alertSound, sound -> config.alertSound = sound, () -> config.alertVolume, volume -> config.alertVolume = volume);
+		soundControls(y, config::alertChoice, config::setAlertChoice, () -> config.alertVolume, volume -> config.alertVolume = volume);
 		y += STEP;
 		addRenderableWidget(new MenuSlider(left, y, contentWidth, () -> config.nextAlertMinutes / (double) Config.MAX_NEXT_ALERT,
 				value -> config.nextAlertMinutes = (int) Math.round(value * Config.MAX_NEXT_ALERT), this::nextText, () -> {

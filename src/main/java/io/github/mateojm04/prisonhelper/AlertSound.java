@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
-/** The game sounds that the event alert can use. */
+/** The game sounds that the alerts can use. */
 public enum AlertSound {
 	BELL(SoundEvents.BELL_BLOCK),
 	PLING(SoundEvents.NOTE_BLOCK_PLING.value()),
@@ -22,10 +22,6 @@ public enum AlertSound {
 
 	Component label() {
 		return Labels.of("sound", this);
-	}
-
-	AlertSound next() {
-		return values()[(ordinal() + 1) % values().length];
 	}
 
 	void play(int volumePercent) {

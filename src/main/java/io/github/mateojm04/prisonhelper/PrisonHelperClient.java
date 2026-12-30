@@ -142,7 +142,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 
 		if (rates.targetReached() && config.rankAlert) {
 			alertText.show(AlertText.Message.rank(config.targetRank));
-			config.rankSound.play(config.rankVolume);
+			config.rankChoice().play(config.rankVolume);
 		}
 	}
 

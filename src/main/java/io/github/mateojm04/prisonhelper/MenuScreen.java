@@ -1,5 +1,6 @@
 package io.github.mateojm04.prisonhelper;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -8,6 +9,8 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
@@ -38,6 +41,8 @@ abstract class MenuScreen extends Screen {
 	protected final Config config;
 	private final MenuSection section;
 	private final List<Text> texts = new ArrayList<>();
+	/** Makes a file of the player the sound of the alert of this section, if it has one. */
+	private @Nullable Consumer<String> useFile;
 	private int windowX;
 	private int windowY;
 	private int windowWidth;
@@ -117,18 +122,41 @@ abstract class MenuScreen extends Screen {
 		return addRenderableWidget(MenuButton.plain(x, y, space, label, action));
 	}
 
-	/** Adds a row with the sound of an alert and its volume. Both play the sound when they change. */
-	protected void soundControls(int y, Supplier<AlertSound> sound, Consumer<AlertSound> setSound, IntSupplier volume, IntConsumer setVolume) {
-		int half = (contentWidth - GAP) / 2;
+	/** Adds a row with the sound of an alert, a button for the player's own files and the volume. The sound plays when any of them changes. */
+	protected void soundControls(int y, Supplier<AlertChoice> sound, Consumer<AlertChoice> setSound, IntSupplier volume, IntConsumer setVolume) {
+		int space = (contentWidth - CONTROL - 2 * GAP) / 2;
 		Runnable play = () -> sound.get().play(volume.getAsInt());
-		button(Component.translatable("prisonhelper.events.sound", sound.get().label()), left, y, half, () -> {
-			setSound.accept(sound.get().next());
+		button(Component.translatable("prisonhelper.events.sound", sound.get().label()), left, y, space, () -> {
+			setSound.accept(sound.get().next(CustomSounds.names()));
 			play.run();
 			rebuildWidgets();
-		});
-		addRenderableWidget(new MenuSlider(left + contentWidth - half, y, half, () -> volume.getAsInt() / 100d, value -> setVolume.accept((int) Math.round(value * 100)),
+		}).setTooltip(tooltip("prisonhelper.sound.change"));
+		button(Component.literal("+"), left + space + GAP, y, CONTROL, CustomSounds::openFolder).setTooltip(tooltip("prisonhelper.sound.add"));
+		addRenderableWidget(new MenuSlider(left + contentWidth - space, y, space, () -> volume.getAsInt() / 100d, value -> setVolume.accept((int) Math.round(value * 100)),
 				() -> volume.getAsInt() == 0 ? Component.translatable("prisonhelper.events.mute") : Component.translatable("prisonhelper.events.volume", volume.getAsInt()),
 				play));
+		useFile = name -> {
+			setSound.accept(sound.get().withFile(name));
+			play.run();
+		};
+	}
+
+	/** A file dropped on a section with an alert becomes its sound. */
+	@Override
+	public void onFilesDrop(List<Path> files) {
+		Consumer<String> choose = useFile;
+
+		if (choose != null && !files.isEmpty()) {
+			CustomSounds.add(files.getFirst(), name -> {
+				choose.accept(name);
+
+				if (minecraft.screen == this) {
+					rebuildWidgets();
+				} else {
+					config.save();
+				}
+			});
+		}
 	}
 
 	/** Adds one of several options. The controls are built again when the choice changes. */

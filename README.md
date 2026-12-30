@@ -31,6 +31,7 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 - A counter appears when the chat announces a Mines, Dungeon Slaying, Farm, Forest, Fishing or Archaeology event, and shows the time left until it ends.
 - An alert with sound and text when the event starts and when 2 minutes are left. You choose the sound, the volume and where the text goes, or turn the text off.
+- Alerts can play your own mp3, ogg or wav file. In the menu, drag it onto **Events** or, for the rank alert, onto **General**. You can also press **+** and put it in the folder that opens, then click the sound button until it appears. Only the first 15 seconds play.
 - You can turn each of the six events on or off.
 - If you join during an event, the time is read from the server's boss bar while it is on screen.
 - For the next event, type the server's `/evt` command yourself and the panel counts down to it. An alert goes off before it starts, 2 minutes by default. A reminder to type `/evt` appears when you enter Prison and when an event ends.
@@ -115,6 +116,7 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 - Un contador aparece cuando el chat anuncia un evento de Mines, Dungeon Slaying, Farm, Forest, Fishing o Archaeology, y muestra el tiempo que le queda.
 - Un aviso con sonido y texto cuando empieza el evento y cuando quedan 2 minutos. Tú eliges el sonido, el volumen y dónde va el texto, o lo quitas.
+- Los avisos pueden usar tu propio archivo mp3, ogg o wav. En el menú, arrástralo a **Eventos** o, para el aviso de rango, a **General**. También puedes pulsar **+**, ponerlo en la carpeta que se abre y pulsar el botón del sonido hasta que salga. Solo suenan los primeros 15 segundos.
 - Puedes activar o desactivar cada uno de los seis eventos.
 - Si entras con un evento ya empezado, el tiempo se lee de la barra del servidor mientras esté en pantalla.
 - Para el próximo evento, escribe tú el comando `/evt` del servidor y el panel muestra la cuenta atrás. Un aviso suena antes de que empiece, por defecto 2 minutos. Un recordatorio para escribir `/evt` aparece al entrar en Prison y cuando termina un evento.
@@ -174,6 +176,6 @@ El código de `src/` está escrito para Minecraft 26.1.2. [Stonecutter](https://
 
 ## License / Licencia
 
-The code is under the [MIT license](LICENSE). The bundled fonts (Poppins, Comic Neue, Share Tech Mono, Fjalla One and VT323) belong to their authors and are under the SIL Open Font License 1.1; see [their license texts](src/main/resources/META-INF/licenses).
+The code is under the [MIT license](LICENSE). The bundled fonts (Poppins, Comic Neue, Share Tech Mono, Fjalla One and VT323) belong to their authors and are under the SIL Open Font License 1.1; see [their license texts](src/main/resources/META-INF/licenses). The mod includes [JLayer](https://central.sonatype.com/artifact/javazoom/jlayer) 1.0.1, unmodified, to read mp3 files, under the [GNU LGPL](src/main/resources/META-INF/licenses/jlayer-LGPL.txt).
 
-El código tiene [licencia MIT](LICENSE). Las fuentes incluidas (Poppins, Comic Neue, Share Tech Mono, Fjalla One y VT323) son de sus autores y tienen la SIL Open Font License 1.1; consulta [sus textos de licencia](src/main/resources/META-INF/licenses).
+El código tiene [licencia MIT](LICENSE). Las fuentes incluidas (Poppins, Comic Neue, Share Tech Mono, Fjalla One y VT323) son de sus autores y tienen la SIL Open Font License 1.1; consulta [sus textos de licencia](src/main/resources/META-INF/licenses). El mod incluye [JLayer](https://central.sonatype.com/artifact/javazoom/jlayer) 1.0.1, sin cambios, para leer los mp3, con licencia [GNU LGPL](src/main/resources/META-INF/licenses/jlayer-LGPL.txt).

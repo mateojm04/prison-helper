@@ -37,6 +37,8 @@ public final class Config {
 	public double alertY = 0.35;
 	public int alertScalePercent = 200;
 	public AlertSound alertSound = AlertSound.BELL;
+	/** The name of a file of the player that plays in place of the sound, or null. See {@link CustomSounds}. */
+	public @Nullable String alertFile;
 	/** Zero means that there is no sound. */
 	public int alertVolume = 60;
 	/** How long before the next event the alert goes off. Zero means never. */
@@ -44,6 +46,7 @@ public final class Config {
 	/** The alert for when the money is enough for the target rank. */
 	public boolean rankAlert = true;
 	public AlertSound rankSound = AlertSound.LEVEL_UP;
+	public @Nullable String rankFile;
 	public int rankVolume = 60;
 	public Set<EventType> disabledEvents = EnumSet.noneOf(EventType.class);
 	/** Shows the rates of the last few seconds in place of the average ones. */
@@ -124,6 +127,24 @@ public final class Config {
 		}
 
 		return known;
+	}
+
+	AlertChoice alertChoice() {
+		return new AlertChoice(alertSound, alertFile);
+	}
+
+	void setAlertChoice(AlertChoice choice) {
+		alertSound = choice.sound();
+		alertFile = choice.file();
+	}
+
+	AlertChoice rankChoice() {
+		return new AlertChoice(rankSound, rankFile);
+	}
+
+	void setRankChoice(AlertChoice choice) {
+		rankSound = choice.sound();
+		rankFile = choice.file();
 	}
 
 	public void save() {

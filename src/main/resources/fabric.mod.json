@@ -5,7 +5,7 @@
 	"name": "Prison Helper",
 	"description": "Rates, rank costs and time left for the Prison mode of Advancius. / Ritmos, costes de rango y tiempo restante para el Prison de Advancius.",
 	"authors": ["mateojm04"],
-	"license": ["MIT", "OFL-1.1"],
+	"license": ["MIT", "OFL-1.1", "LGPL-2.0-or-later"],
 	"environment": "client",
 	"entrypoints": {
 		"client": ["io.github.mateojm04.prisonhelper.PrisonHelperClient"]

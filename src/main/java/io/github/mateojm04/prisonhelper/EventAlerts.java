@@ -207,7 +207,7 @@ final class EventAlerts {
 			text.clear();
 		}
 
-		config.alertSound.play(config.alertVolume);
+		config.alertChoice().play(config.alertVolume);
 	}
 
 	void draw(GuiGraphicsExtractor graphics) {
