@@ -15,6 +15,8 @@
 	"prisonhelper.row.missing": "Money que falta",
 	"prisonhelper.row.eta": "Tiempo restante",
 	"prisonhelper.value.measuring": "midiendo…",
+	"prisonhelper.value.type_balance": "escribe /bal",
+	"prisonhelper.value.repeat_balance": "otro /bal en 30 s",
 	"prisonhelper.value.no_target": "sin fijar",
 	"prisonhelper.value.done": "¡listo!",
 	"prisonhelper.value.never": "sin ingresos",

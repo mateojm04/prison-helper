@@ -6,6 +6,7 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"io.github.mateojm04.prisonhelper.EventsGameTest",
+			"io.github.mateojm04.prisonhelper.BalanceGameTest",
 			"io.github.mateojm04.prisonhelper.SessionsGameTest",
 			"io.github.mateojm04.prisonhelper.SummaryGameTest",
 			"io.github.mateojm04.prisonhelper.SoundsGameTest",

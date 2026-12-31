@@ -22,6 +22,7 @@ It only reads what is already on your screen. It does not automate anything, cli
 
 - Money, Tokens and Gems per minute and per hour.
 - The rank you can reach now, the money needed for a target rank, and the time left, with an alert when you have the money.
+- From 1Q of money on, the scoreboard only moves every 100T. Type the server's `/bal` command yourself and the panel uses your exact money. Money per minute and the time left come from your last two `/bal`, at least 30 seconds apart.
 - Live data: your rates of the last few seconds, updated as soon as the scoreboard changes.
 - A separate panel with the rate of your best minute, and how long the target rank would take at that rate.
 
@@ -109,6 +110,7 @@ Solo lee lo que ya aparece en tu pantalla. No automatiza nada, no hace clics y n
 
 - Money, Tokens y Gems por minuto y por hora.
 - El rango que puedes alcanzar ahora, el dinero que falta para un rango objetivo y el tiempo restante, con un aviso cuando ya tienes el dinero.
+- Desde 1Q de dinero, el scoreboard solo cambia cada 100T. Escribe tú el comando `/bal` del servidor y el panel usa tu dinero exacto. Money por minuto y el tiempo restante salen de tus dos últimos `/bal`, con al menos 30 segundos entre ellos.
 - Datos en vivo: tus ritmos de los últimos segundos, que se actualizan en cuanto cambia el scoreboard.
 - Un panel aparte con el ritmo de tu mejor minuto y cuánto tardarías en llegar al rango objetivo con ese ritmo.
 

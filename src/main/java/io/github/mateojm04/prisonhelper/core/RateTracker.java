@@ -8,6 +8,8 @@ import org.jspecify.annotations.Nullable;
 public final class RateTracker {
 	static final long MAX_GAP_MS = 10_000;
 	private static final long MONEY_MINIMUM_MS = 60_000;
+	/** From 1Qa on, the scoreboard moves in steps of 100T, which can take longer than the whole window. */
+	private static final double COARSE = 1e14;
 	private static final long EXACT_MINIMUM_MS = 30_000;
 	/** Bursts of gems can only be told apart from the usual rate with a few minutes of data. */
 	private static final long GEMS_WINDOW_MS = 5 * 60_000;
@@ -31,8 +33,13 @@ public final class RateTracker {
 		gems.reset();
 	}
 
+	/** Empty also when the money on screen is rounded too much to tell. */
 	public OptionalDouble moneyPerMinute() {
-		return money.meter.perMinute(MONEY_MINIMUM_MS);
+		return moneyTooRounded() ? OptionalDouble.empty() : money.meter.perMinute(MONEY_MINIMUM_MS);
+	}
+
+	public boolean moneyTooRounded() {
+		return money.meter.count() == 0 ? money.lastResolution >= COARSE : money.meter.tooRounded(COARSE);
 	}
 
 	public OptionalDouble tokensPerMinute() {

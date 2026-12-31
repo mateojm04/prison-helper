@@ -90,6 +90,7 @@ public final class PrisonHelperClient implements ClientModInitializer {
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
 			if (!overlay) {
 				events.read(message.getString(), now());
+				rates.readMessage(message.getString());
 			}
 		});
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {

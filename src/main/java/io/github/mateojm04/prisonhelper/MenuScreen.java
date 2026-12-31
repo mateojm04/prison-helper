@@ -18,21 +18,27 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
+import net.fabricmc.loader.api.FabricLoader;
+
 /** The window of the menu, with the list of sections on the left. Each section is a subclass that fills the rest. */
 abstract class MenuScreen extends Screen {
 	/** The height of buttons, switches and sliders. */
 	static final int CONTROL = 18;
 	static final int STEP = CONTROL + 2;
 	static final int GAP = 4;
-	private static final int MAX_WIDTH = 480;
+	private static final int MAX_WIDTH = 488;
 	private static final int MAX_HEIGHT = 236;
-	private static final int SIDEBAR = 98;
+	private static final int SIDEBAR = 106;
 	private static final int PADDING = 8;
 	private static final int HEADER = 22;
 	private static final int HEADING = 14;
 	private static final int BACKGROUND = 0xF0191C23;
 	private static final int SIDEBAR_BACKGROUND = 0xF0101217;
 	private static final int LINE = 0xFF343A46;
+	private static final Component NAME = Component.translatable("prisonhelper.title");
+	/** The version of the mod, without the one of Minecraft that some builds add after a plus sign. */
+	private static final String VERSION = FabricLoader.getInstance().getModContainer(PrisonHelperClient.MOD_ID).orElseThrow()
+			.getMetadata().getVersion().getFriendlyString().split("\\+")[0];
 
 	private record Text(Component text, int x, int y, int width, boolean heading) {
 	}
@@ -185,7 +191,8 @@ abstract class MenuScreen extends Screen {
 		graphics.fill(windowX + SIDEBAR, windowY, right, windowY + windowHeight, BACKGROUND);
 		graphics.outline(windowX - 1, windowY - 1, windowWidth + 2, windowHeight + 2, LINE);
 		graphics.fill(left, windowY + HEADER - 2, right - PADDING, windowY + HEADER - 1, LINE);
-		graphics.text(font, Component.translatable("prisonhelper.title"), windowX + 7, windowY + 7, MenuButton.ACCENT, true);
+		graphics.text(font, NAME, windowX + 7, windowY + 7, MenuButton.ACCENT, true);
+		graphics.text(font, VERSION, windowX + 7 + font.width(NAME) + 4, windowY + 7, MenuButton.TEXT, true);
 		graphics.text(font, title, left, windowY + 7, 0xFFFFFFFF, true);
 
 		for (Text text : texts) {

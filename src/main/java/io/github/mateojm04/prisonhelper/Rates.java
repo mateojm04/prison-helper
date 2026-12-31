@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
+import io.github.mateojm04.prisonhelper.core.Balance;
 import io.github.mateojm04.prisonhelper.core.BestRates;
 import io.github.mateojm04.prisonhelper.core.BestTracker;
 import io.github.mateojm04.prisonhelper.core.LiveRates;
@@ -34,6 +35,7 @@ final class Rates {
 	/** Called when the panels have to show something else. */
 	private final Runnable changed;
 	private final RateTracker average = new RateTracker();
+	private final Balance balance = new Balance();
 	private final LiveRates live = new LiveRates();
 	private final BestTracker best = new BestTracker(Objects.requireNonNullElse(BEST_FILE.read(), BestRates.NONE));
 	private boolean bestUnsaved;
@@ -78,6 +80,7 @@ final class Rates {
 		if (snapshot != null) {
 			long now = PrisonHelperClient.now();
 			average.sample(now, snapshot, RankMath.factor(snapshot), config.windowMinutes * 60_000L);
+			balance.sample(now, snapshot);
 			record(client, now, snapshot);
 
 			if (config.live) {
@@ -91,7 +94,18 @@ final class Rates {
 	/** Whether the money has become enough for the target rank since the last call. */
 	boolean targetReached() {
 		return snapshot != null && snapshot.money() != null
-				&& targetWatch.sample(snapshot.rank(), snapshot.money().value(), config.targetRank, RankMath.factor(snapshot));
+				&& targetWatch.sample(snapshot.rank(), corrected(snapshot).money().value(), config.targetRank, RankMath.factor(snapshot));
+	}
+
+	/** Looks for the answer to /bal, which only the player asks for. */
+	void readMessage(String message) {
+		if (snapshot != null && balance.read(message, PrisonHelperClient.now(), snapshot, RankMath.factor(snapshot))) {
+			changed.run();
+		}
+	}
+
+	private PrisonSnapshot corrected(PrisonSnapshot shown) {
+		return balance.correct(shown, RankMath.factor(shown));
 	}
 
 	/** Follows the scoreboard between two calls of {@link #sample}, so that the live rates change as soon as it does. */
@@ -156,12 +170,14 @@ final class Rates {
 	void reset() {
 		average.reset();
 		live.reset();
+		balance.restart();
 		best.restart();
 		changed.run();
 	}
 
 	void disconnected() {
 		snapshot = null;
+		balance.clear();
 		reset();
 		save();
 	}
@@ -198,6 +214,10 @@ final class Rates {
 
 	/** The income that the time left is based on. */
 	private OptionalDouble steadyMoney() {
+		if (average.moneyTooRounded()) {
+			return balance.perMinute();
+		}
+
 		OptionalDouble active = config.live ? live.activeMoneyPerMinute() : OptionalDouble.empty();
 		return active.isPresent() ? active : average.moneyPerMinute();
 	}
@@ -208,10 +228,13 @@ final class Rates {
 			return null;
 		}
 
-		return new PanelData(snapshot,
-				config.live ? live.moneyPerMinute() : average.moneyPerMinute(),
+		boolean rounded = average.moneyTooRounded();
+		OptionalDouble money = config.live ? live.moneyPerMinute() : average.moneyPerMinute();
+		return new PanelData(corrected(snapshot),
+				rounded ? balance.perMinute() : money,
 				config.live ? live.tokensPerMinute() : average.tokensPerMinute(),
 				config.live ? live.gemsPerMinute() : average.gemsPerMinute(),
-				steadyMoney(), best.best(), best.progressPercent(), sessions.incomeGrowth(), recordingProgress(), false);
+				steadyMoney(), best.best(), best.progressPercent(), sessions.incomeGrowth(), recordingProgress(),
+				!rounded ? null : balance.measuring() ? "repeat_balance" : "type_balance", false);
 	}
 }

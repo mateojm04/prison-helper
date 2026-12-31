@@ -71,6 +71,19 @@ final class Meter {
 		return OptionalDouble.of(Math.max(0, gained) / measured * 60_000);
 	}
 
+	/** Whether the number on screen moves in such big steps that the gain says little about the rate. */
+	boolean tooRounded(double coarse) {
+		double gained = 0;
+		double resolution = 0;
+
+		for (Gain gain : gains) {
+			gained += gain.amount;
+			resolution = Math.max(resolution, gain.resolution);
+		}
+
+		return resolution >= coarse && gained < resolution * MIN_STEPS;
+	}
+
 	/** Like {@link #perMinute} but leaves out short bursts that would inflate the sustained rate. */
 	OptionalDouble perMinuteWithoutSpikes(long minimumMs) {
 		OptionalDouble sustained = sustained(minimumMs);

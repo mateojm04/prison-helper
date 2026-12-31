@@ -34,8 +34,8 @@ final class PanelValues {
 	Component of(Row row) {
 		return switch (row) {
 			case RANK -> integer(snapshot.rank());
-			case MONEY_MIN -> rate(snapshot.money(), data.money(), 1);
-			case MONEY_HOUR -> rate(snapshot.money(), data.money(), 60);
+			case MONEY_MIN -> rate(snapshot.money(), data.money(), 1, measuringMoney());
+			case MONEY_HOUR -> rate(snapshot.money(), data.money(), 60, measuringMoney());
 			case TOKENS_MIN -> rate(snapshot.tokens(), data.tokens(), 1);
 			case TOKENS_HOUR -> rate(snapshot.tokens(), data.tokens(), 60);
 			case GEMS_MIN -> rate(snapshot.gems(), data.gems(), 1);
@@ -44,7 +44,7 @@ final class PanelValues {
 					: integer(RankMath.reachable(snapshot.rank(), snapshot.money().value(), factor));
 			case TARGET -> target();
 			case MISSING -> missing();
-			case ETA -> eta(data.steadyMoney(), translated("measuring"));
+			case ETA -> eta(data.steadyMoney(), measuringMoney());
 		};
 	}
 
@@ -77,12 +77,20 @@ final class PanelValues {
 		return target == 0 ? translated("no_target") : integer(target);
 	}
 
+	private Component measuringMoney() {
+		return translated(data.balanceHint() == null ? "measuring" : data.balanceHint());
+	}
+
 	private static Component rate(@Nullable Object shown, OptionalDouble perMinute, int minutes) {
+		return rate(shown, perMinute, minutes, translated("measuring"));
+	}
+
+	private static Component rate(@Nullable Object shown, OptionalDouble perMinute, int minutes, Component measuring) {
 		if (shown == null) {
 			return UNKNOWN;
 		}
 
-		return perMinute.isEmpty() ? translated("measuring") : Component.literal(Numbers.format(perMinute.getAsDouble() * minutes));
+		return perMinute.isEmpty() ? measuring : Component.literal(Numbers.format(perMinute.getAsDouble() * minutes));
 	}
 
 	private Component missing() {
